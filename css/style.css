@@ -253,3 +253,4 @@ dialog { width: min(980px, 96vw); }
 .beta { display: inline-block; font-weight: 600; color: #9a3412; background: #fff1e6; border-radius: 6px; padding: 1px 8px; margin-right: 4px; }
 @media (max-width: 760px) { .foot-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media print { .footer-band { display: none !important; } }
+.hero.single { grid-template-columns: 1fr; }

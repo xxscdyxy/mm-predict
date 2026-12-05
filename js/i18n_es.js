@@ -98,7 +98,8 @@ window.MM_I18N.es = {
   btn_clear: "Borrar todos los datos",
   cleared: "Se han borrado todos los datos de pacientes de esta página.",
 
-  exp_main: "Según los datos introducidos, el modelo predice que con «{t}» el tratamiento de primera línea podría durar unos {d} días (≈ {m} meses), en el grupo «{g}».",
+  exp_main: "Según los datos introducidos, el modelo predice que con «{t}» el tratamiento de primera línea podría durar unos {d} días (≈ {m} meses).",
+  exp_group: "Corresponde al grupo «{g}».",
   exp_probs: "Probabilidades del clasificador: ≤ 90 días {a}%, 91–365 días {b}%, > 365 días {c}%.",
   exp_disagree: "Atención: los días previstos y el grupo más probable según el clasificador no coinciden, lo que indica mayor incertidumbre.",
   exp_factor: "La variable más influyente es {f} ({dir}).",

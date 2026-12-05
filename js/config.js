@@ -17,6 +17,9 @@ window.MM_CONFIG = {
   // “仅临床模型”目前只有 XGBoost 版本。
   FULL_MODEL: "mmnn",
 
+  // 是否显示“三组结果”（≤90 / 91–365 / >365 天）的分组和分类概率。false = 只显示预测天数。
+  SHOW_GROUPS: false,
+
   // 研究数据接收地址。留空 = 不会向任何服务器发送数据；
   // 医生选择“分享”时，只会在本机生成一个去标识化文件，由医生自己决定是否发送。
   // 如果以后建立了研究服务器，在这里填写 https 地址，并同时在 index.html 的
@@ -36,7 +39,7 @@ window.MM_CONFIG = {
   MODEL_TEST_MAE_DAYS: { xgb_regressor: 356, xgb_clinical_regressor: 344 },
 
   // 某个治疗方案在训练数据中的患者数少于这个数时，提示“样本少，结果不可靠”
-  MIN_TREATMENT_COUNT: 20,
+  MIN_TREATMENT_COUNT: 30,
 
   // 标准化后的数值超过这个绝对值时，提示“超出训练数据常见范围”
   OUT_OF_RANGE_Z: 4,

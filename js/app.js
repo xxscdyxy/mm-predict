@@ -251,10 +251,10 @@
     if (ps.length > 1) {
       $("#patient-list").innerHTML = `<h3>${esc(t("res_list"))}</h3><div class="table-wrap"><table class="tbl">
         <thead><tr><th>${esc(t("col_patient"))}</th><th>${esc(t("col_model"))}</th><th class="num">${esc(t("col_days"))}</th>
-        <th>${esc(t("col_group"))}</th><th class="num">${esc(t("col_missing"))}</th><th></th></tr></thead><tbody>
+        ${CFG.SHOW_GROUPS ? `<th>${esc(t("col_group"))}</th>` : ""}<th class="num">${esc(t("col_missing"))}</th><th></th></tr></thead><tbody>
         ${ps.map((p, i) => `<tr class="${i === state.selected ? "sel" : ""}">
           <td>${esc(p.id)}</td><td>${esc(p.model === "xgb_clinical_regressor" ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</td>
-          <td class="num">${fmtDays(p.days)}</td><td><span class="grp grp${groupOf(p.days)}">${esc(t("group_short")[groupOf(p.days)])}</span></td>
+          <td class="num">${fmtDays(p.days)}</td>${CFG.SHOW_GROUPS ? `<td><span class="grp grp${groupOf(p.days)}">${esc(t("group_short")[groupOf(p.days)])}</span></td>` : ""}
           <td class="num">${p.counts.missing + p.counts.unknown + p.counts.invalid}</td>
           <td><button class="btn-link" data-view="${i}">${esc(t("view"))}</button></td></tr>`).join("")}
         </tbody></table></div>`;
@@ -309,26 +309,27 @@
     html += `<div class="detail-head"><div class="pid">${esc(p.id)} · ${esc(isClin ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</div></div>`;
 
     // 主要结果
-    html += `<div class="hero">
+    html += `<div class="hero ${CFG.SHOW_GROUPS ? "" : "single"}">
       <div class="hero-main">
         <div class="hero-label">${esc(t("headline"))}</div>
         <div class="hero-number">${fmtDays(p.days)}<span class="unit">${esc(t("days"))}</span></div>
-        <div class="hero-sub">${esc(t("months", { m: fmtMonths(p.days) }))} · <span class="grp grp${g}">${esc(t("group_" + g))}</span></div>
+        <div class="hero-sub">${esc(t("months", { m: fmtMonths(p.days) }))}${CFG.SHOW_GROUPS ? ` · <span class="grp grp${g}">${esc(t("group_" + g))}</span>` : ""}</div>
         ${a.compare ? `<div class="hero-trt">${esc(t("treatment_used", { t: trt }))} ${a.treatmentDefaulted ? esc(t("treatment_defaulted", { t: trt })) : ""}</div>` : ""}
         ${CFG.DEMO_MODE ? `<div class="hero-note">${esc(t("beta_result_note"))}</div>`
           : `<div class="hero-note">${esc(maeFor(p.model) ? t("mae_note", { v: maeFor(p.model) }) : t("no_mae_note"))}</div>`}
       </div>
-      <div class="hero-side">
+      ${CFG.SHOW_GROUPS ? `<div class="hero-side">
         <div class="side-title">${esc(t("prob_title"))}</div>
         ${p.probs ? bars(p.probs.map((v, i) => ({ labelHtml: esc(t("group_short")[i]), value: v, valueText: Math.round(v * 100) + "%",
           highlight: i === p.probs.indexOf(Math.max(...p.probs)) })), 1) : `<p class="muted small">${esc(t("prob_none"))}</p>`}
-      </div>
+      </div>` : ""}
     </div>`;
 
     // 通俗解释
     const top = a.factors && a.factors[0];
-    let exp = t("exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days), g: t("group_" + g) });
-    if (p.probs) {
+    let exp = t("exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days) });
+    if (CFG.SHOW_GROUPS) exp += " " + t("exp_group", { g: t("group_" + g) });
+    if (CFG.SHOW_GROUPS && p.probs) {
       exp += " " + t("exp_probs", { a: Math.round(p.probs[0] * 100), b: Math.round(p.probs[1] * 100), c: Math.round(p.probs[2] * 100) });
       if (p.probs.indexOf(Math.max(...p.probs)) !== g) exp += " " + t("exp_disagree");
     }
@@ -403,7 +404,9 @@
   const today = () => new Date().toISOString().slice(0, 10);
 
   function downloadResults() {
-    const header = ["patient", "model", "predicted_days", "predicted_group", "P(<=90 days)", "P(91-365 days)", "P(>365 days)", "inputs_missing_or_replaced"];
+    const header = CFG.SHOW_GROUPS
+      ? ["patient", "model", "predicted_days", "predicted_group", "P(<=90 days)", "P(91-365 days)", "P(>365 days)", "inputs_missing_or_replaced"]
+      : ["patient", "model", "predicted_days", "inputs_missing_or_replaced"];
     const rows = state.patients.map(p => ({
       patient: p.id, model: p.model, predicted_days: p.days.toFixed(1), predicted_group: I18N.en["group_" + groupOf(p.days)],
       "P(<=90 days)": p.probs ? p.probs[0].toFixed(3) : "", "P(91-365 days)": p.probs ? p.probs[1].toFixed(3) : "",

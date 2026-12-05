@@ -99,7 +99,8 @@ window.MM_I18N = {
     btn_clear: "清除所有数据",
     cleared: "已清除页面中的所有患者数据。",
 
-    exp_main: "根据输入的信息，模型预测该患者使用「{t}」方案时，首次治疗可能持续约 {d} 天（约 {m} 个月），属于“{g}”组。",
+    exp_main: "根据输入的信息，模型预测该患者使用「{t}」方案时，首次治疗可能持续约 {d} 天（约 {m} 个月）。",
+    exp_group: "属于“{g}”组。",
     exp_probs: "分类模型给出的可能性：≤ 90 天 {a}%，91–365 天 {b}%，> 365 天 {c}%。",
     exp_disagree: "注意：预测天数和分类模型最可能的分组不一致，说明这次预测的不确定性较高。",
     exp_factor: "影响最大的因素是 {f}（{dir}）。",
@@ -322,7 +323,8 @@ window.MM_I18N = {
     btn_clear: "Clear all data",
     cleared: "All patient data on this page has been cleared.",
 
-    exp_main: "Based on the inputs, the model predicts that with “{t}” the first-line treatment may last about {d} days (≈ {m} months), in the “{g}” group.",
+    exp_main: "Based on the inputs, the model predicts that with “{t}” the first-line treatment may last about {d} days (≈ {m} months).",
+    exp_group: "This is in the “{g}” group.",
     exp_probs: "Classifier probabilities: ≤ 90 days {a}%, 91–365 days {b}%, > 365 days {c}%.",
     exp_disagree: "Note: the predicted days and the classifier's most likely group disagree, indicating higher uncertainty.",
     exp_factor: "The most influential input is {f} ({dir}).",
