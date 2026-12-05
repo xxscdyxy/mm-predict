@@ -226,6 +226,12 @@ window.MM_I18N.es = {
   rec_low_longer: "Entre los regímenes con menos de {m} pacientes, «{t}» predice unos {d} días, más que el recomendado, pero con solo {n} pacientes el resultado es solo orientativo; utilice su propio criterio.",
   pick_label: "También puede elegir cualquier régimen para ver su predicción:",
   pick_low: "solo {n} pacientes",
+  sort_label: "Ordenar por:",
+  sort_days: "Días previstos (de mayor a menor)",
+  sort_cases: "Número de casos (≥ {m} primero)",
+  sort_info: "Los regímenes con menos de {m} pacientes tenían muy pocos pacientes en los datos de entrenamiento para que el modelo aprendiera su patrón, por lo que sus predicciones pueden tener un error grande y son solo orientativas. {m} es una regla práctica estadística habitual. Con «Número de casos», los regímenes con ≥ {m} pacientes aparecen primero y los demás después.",
+  sort_info_aria: "¿Por qué tener en cuenta el número de casos?",
+  sort_few_head: "Los siguientes {n} regímenes tienen menos de {m} pacientes en el entrenamiento; resultados solo orientativos:",
   cmp_show_low: "{n} regímenes más (menos de {m} pacientes en el entrenamiento, solo orientativos; también puede elegirlos en el menú de arriba)",
   lang_btn: "中文",
 };

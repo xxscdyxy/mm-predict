@@ -12,7 +12,7 @@
     lang = nav.startsWith("es") ? "es" : nav.startsWith("en") ? "en" : "zh";
   }
   let bundle = null;
-  let state = { patients: [], selected: -1, modelChoice: "auto", messages: [] };
+  let state = { patients: [], selected: -1, modelChoice: "auto", messages: [], cmpSort: "days" };
 
   // ---------- 文字 ----------
   function t(key, p) {
@@ -367,14 +367,12 @@
     if (a.compare) {
       const max = Math.max(...a.compare.map(c => c.days));
       const min = Math.min(...a.compare.map(c => c.days));
-      const isLow = c => c.n !== undefined && c.n < CFG.MIN_TREATMENT_COUNT && c.name !== a.treatment;
       const toItem = c => ({
         labelHtml: `${esc(c.name)}${c.name === a.treatment ? ` <span class="tag">${esc(t("cmp_current"))}</span>` : ""}
           <div class="small ${c.n !== undefined && c.n < CFG.MIN_TREATMENT_COUNT ? "warn-text" : "muted"}">${c.n === undefined ? "" :
             esc(c.n < CFG.MIN_TREATMENT_COUNT ? t("cmp_lowcount", { n: c.n }) : t("cmp_n", { n: c.n }))}</div>`,
         value: c.days, valueText: `${fmtDays(c.days)} ${t("days")}`, highlight: c.name === a.treatment,
         tip: `${c.name}: ${fmtDays(c.days)} ${t("days")}` });
-      const main = a.compare.filter(c => !isLow(c)), low = a.compare.filter(isLow);
       const enough = c => c.n === undefined || c.n >= CFG.MIN_TREATMENT_COUNT;
       const rec = a.compare.find(enough);                  // a.compare 已按预测天数从长到短排序
       const lowBest = a.compare.find(c => !enough(c));
@@ -389,9 +387,24 @@
       }
       const options = a.compare.map(c => `<option value="${esc(c.name)}" ${c.name === a.treatment ? "selected" : ""}>${esc(c.name)} · ${fmtDays(c.days)} ${esc(t("days"))}${enough(c) ? "" : " · " + esc(t("pick_low", { n: c.n }))}</option>`).join("");
       html += `<label class="pick"><span>${esc(t("pick_label"))}</span><select id="pick-trt">${options}</select></label>`;
-      html += `<p>${esc(t("cmp_intro"))}</p><div class="bars cmp">${bars(main.map(toItem), max)}</div>`;
-      if (low.length) html += `<details class="cmp-low"><summary>${esc(t("cmp_show_low", { n: low.length, m: CFG.MIN_TREATMENT_COUNT }))}</summary>
-        <div class="bars cmp">${bars(low.map(toItem), max)}</div></details>`;
+      const bycases = state.cmpSort === "cases";
+      html += `<p>${esc(t("cmp_intro"))}</p>
+        <div class="sortbar"><span class="sort-label">${esc(t("sort_label"))}</span>
+          <div class="seg" role="group">
+            <button data-sort="days" aria-pressed="${!bycases}">${esc(t("sort_days"))}</button>
+            <button data-sort="cases" aria-pressed="${bycases}">${esc(t("sort_cases", { m: CFG.MIN_TREATMENT_COUNT }))}</button>
+          </div>
+          <button class="info-btn" id="sort-info" aria-expanded="false" title="${esc(t("sort_info", { m: CFG.MIN_TREATMENT_COUNT }))}" aria-label="${esc(t("sort_info_aria"))}">!</button>
+        </div>
+        <p class="info-pop" id="sort-info-text" hidden>${esc(t("sort_info", { m: CFG.MIN_TREATMENT_COUNT }))}</p>`;
+      if (!bycases) {
+        html += `<div class="bars cmp">${bars(a.compare.map(toItem), max)}</div>`;   // 全部方案，按预测天数从长到短
+      } else {
+        const many = a.compare.filter(enough), few = a.compare.filter(c => !enough(c));
+        html += `<div class="bars cmp">${bars(many.map(toItem), max)}</div>`;
+        if (few.length) html += `<div class="cmp-divider">${esc(t("sort_few_head", { m: CFG.MIN_TREATMENT_COUNT, n: few.length }))}</div>
+          <div class="bars cmp">${bars(few.map(toItem), max)}</div>`;
+      }
       if (max - min < Math.max(15, 0.05 * max)) html += `<p class="msg msg-info">${esc(t("cmp_flat"))}</p>`;
       html += `<p class="msg msg-warn">${esc(t("cmp_causal"))}</p>`;
     } else html += `<p class="muted">${esc(t("cmp_unavailable"))}</p>`;
@@ -416,6 +429,18 @@
 
     html += `<p class="disclaimer print-only">${esc(t("disclaimer"))}</p></div>`;
     $("#patient-detail").innerHTML = html;
+    $("#patient-detail").querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
+      state.cmpSort = b.dataset.sort;
+      renderDetail(p);
+      const bar = $("#patient-detail .sortbar");
+      if (bar) bar.scrollIntoView({ block: "nearest" });
+    }));
+    const info = $("#sort-info");
+    if (info) info.addEventListener("click", () => {
+      const box = $("#sort-info-text");
+      box.hidden = !box.hidden;
+      info.setAttribute("aria-expanded", String(!box.hidden));
+    });
     const sel = $("#pick-trt");
     if (sel) sel.addEventListener("change", () => changeTreatment(p, sel.value));
     $("#patient-detail").querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => changeTreatment(p, b.dataset.pick)));
@@ -543,7 +568,7 @@
   }
 
   function clearAll() {
-    state = { patients: [], selected: -1, modelChoice: state.modelChoice, messages: [{ type: "ok", text: () => t("cleared") }] };
+    state = { patients: [], selected: -1, modelChoice: state.modelChoice, messages: [{ type: "ok", text: () => t("cleared") }], cmpSort: state.cmpSort };
     $("#file-input").value = "";
     $("#manual-form").reset();
     $("#step2").hidden = true;

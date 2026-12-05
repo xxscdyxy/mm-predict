@@ -265,3 +265,15 @@ dialog { width: min(980px, 96vw); }
 .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px; font-size: .92rem; }
 .pick select { font: inherit; padding: 6px 8px; border: 1px solid #c9d1dc; border-radius: 6px; max-width: 100%; }
 @media print { .pick, .small-btn { display: none !important; } }
+
+/* 排序切换 */
+.sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: .9rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 6px 12px; font-size: .88rem; cursor: pointer; min-height: 34px; }
+.seg button[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 600; }
+.info-btn { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--warn); color: var(--warn); background: var(--warn-bg);
+  font-weight: 800; font-size: .85rem; line-height: 1; cursor: pointer; padding: 0; }
+.info-pop { background: var(--warn-bg); color: var(--warn); border-radius: 7px; padding: 9px 12px; font-size: .88rem; margin: 0 0 10px; }
+.cmp-divider { margin: 12px 0 4px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--warn); font-size: .88rem; font-weight: 600; }
+@media print { .sortbar, .info-pop { display: none !important; } }
+.tag { white-space: nowrap; }
