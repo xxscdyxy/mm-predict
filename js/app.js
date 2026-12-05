@@ -1,7 +1,7 @@
 /* 网站主逻辑。所有患者数据只保存在这个页面的内存中（变量 state），不写入浏览器存储，不发送到网络。 */
 (function () {
   "use strict";
-  const CFG = window.MM_CONFIG, I18N = window.MM_I18N, LABELS = window.MM_LABELS;
+  const CFG = window.MM_CONFIG, I18N = window.MM_I18N, LABELS = window.MM_LABELS, ILLUS = window.MM_ILLUS;
   const $ = s => document.querySelector(s);
   const ID_COLUMNS = ["FULL_ID", "PUBLIC_ID", "BASE_ID", "patient_id", "Patient_ID", "PatientID", "ID", "id", "患者ID", "患者编号", "编号"];
   const OUTCOME_COL = "D_PT_respdur";
@@ -190,6 +190,13 @@
 
   // 医生自己选一个方案：只改这位患者的 trtname，重新预测
   async function changeTreatment(p, tr) {
+    if (p.illustrative) {                     // 示意结果：直接查表，不调用模型
+      p.row = { trtname: tr };
+      p.days = ILLUS.days(tr);
+      p.analysis.treatment = tr;
+      renderDetail(p);
+      return;
+    }
     p.row = Object.assign({}, p.row, { trtname: tr });
     p.analysis = null;
     await computePatients([p]);
@@ -223,6 +230,23 @@
       p.geneMissingPct = genes.length ? Math.round(100 * genes.filter(x => x.status === "missing").length / genes.length) : 0;
     });
   }
+
+  // 一键示例：示意结果（人工设定的数字，只用来演示界面；不是模型输出）
+  function showIllustrative() {
+    const counts = (bundle.treatments && bundle.treatments.counts) || {};
+    const list = (bundle.treatments && bundle.treatments.treatments) || [ILLUS.regimen];
+    const tr = ILLUS.regimen;
+    const p = { id: t("ex_id", { n: 1 }), row: { trtname: tr }, model: fullName(), isExample: true, illustrative: true,
+      days: ILLUS.days(tr), counts: { missing: 0, unknown: 0, invalid: 0, out_of_range: 0 }, geneMissingPct: 0 };
+    p.analysis = { treatment: tr, treatmentDefaulted: false, factors: ILLUS.factors.map(f => ({ ill: f, delta: f.delta })),
+      compare: list.map(name => ({ name, days: ILLUS.days(name), n: counts[name] })).sort((x, y) => y.days - x.days) };
+    state.patients = [p];
+    state.selected = 0;
+    $("#step2").hidden = false;
+    renderResults();
+    $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const ill = v => (v && typeof v === "object" ? (v[lang] || v.en) : v);
 
   // 方案比较 + 影响因素（只在查看某位患者时计算）
   async function analyse(p) {
@@ -307,7 +331,14 @@
     let html = `<div class="detail">`;
     html += `<div class="print-only report-head"><h2>${esc(t("report_title"))}</h2><div>${esc(t("report_generated", { t: new Date().toLocaleString(t("locale")) }))}</div>
       ${bundle.info && bundle.info.demo ? `<div class="banner banner-danger">${esc(t("demo_banner"))}</div>` : ""}</div>`;
-    if (p.isExample) {
+    if (p.illustrative) {
+      const kv = list => `<div class="kv-grid">${list.map(x => `<div class="kv"><div class="k">${esc(ill(x.k))}</div>
+        <div class="v">${esc(ill(x.v))}</div></div>`).join("")}</div>`;
+      html += `<div class="example-input no-print-break"><h3>${esc(t("ex_input_title"))}</h3>
+        ${kv([...ILLUS.inputs, { k: { zh: "治疗方案", en: "Treatment regimen", es: "Régimen" }, v: p.row.trtname }])}
+        <div class="small muted ill-genes">${esc(t("ill_genes"))}</div>${kv(ILLUS.genes)}</div>
+        <h3 class="out-head">${esc(t("ex_output_title_ill"))} <span class="tag tag-ill">${esc(t("ill_tag"))}</span></h3>`;
+    } else if (p.isExample) {
       const feats = bundle.models[p.model].features;
       const items = p.enc.details.map((d, j) => ({ d, f: feats[j] }));
       const clin = items.filter(x => x.f.kind !== "gene"), genes = items.filter(x => x.f.kind === "gene");
@@ -318,7 +349,7 @@
         ${genes.length ? `<details><summary>${esc(t("ex_genes", { n: genes.length }))}</summary>${kv(genes)}</details>` : ""}</div>
         <h3 class="out-head">${esc(t("ex_output_title"))}</h3>`;
     }
-    html += `<div class="detail-head"><div class="pid">${esc(p.id)} · ${esc(isClin ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</div></div>`;
+    html += `<div class="detail-head"><div class="pid">${esc(p.id)}${p.illustrative ? "" : " · " + esc(isClin ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</div></div>`;
 
     // 主要结果
     html += `<div class="hero ${CFG.SHOW_GROUPS ? "" : "single"}">
@@ -327,7 +358,7 @@
         <div class="hero-number">${fmtDays(p.days)}<span class="unit">${esc(t("days"))}</span></div>
         <div class="hero-sub">${esc(t("months", { m: fmtMonths(p.days) }))}${CFG.SHOW_GROUPS ? ` · <span class="grp grp${g}">${esc(t("group_" + g))}</span>` : ""}</div>
         ${a.compare ? `<div class="hero-trt">${esc(t("treatment_used", { t: trt }))} ${a.treatmentDefaulted ? esc(t("treatment_defaulted", { t: trt })) : ""}</div>` : ""}
-        ${CFG.DEMO_MODE ? `<div class="hero-note">${esc(t("beta_result_note"))}</div>`
+        ${p.illustrative ? `<div class="hero-note"><span class="tag tag-ill">${esc(t("ill_tag"))}</span></div>` : CFG.DEMO_MODE ? `<div class="hero-note">${esc(t("beta_result_note"))}</div>`
           : `<div class="hero-note">${esc(maeFor(p.model) ? t("mae_note", { v: maeFor(p.model) }) : t("no_mae_note"))}</div>`}
       </div>
       ${CFG.SHOW_GROUPS ? `<div class="hero-side">
@@ -339,16 +370,16 @@
 
     // 通俗解释
     const top = a.factors && a.factors[0];
-    let exp = t("exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days) });
+    let exp = t(p.illustrative ? "exp_main_ill" : "exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days) });
     if (CFG.SHOW_GROUPS) exp += " " + t("exp_group", { g: t("group_" + g) });
     if (CFG.SHOW_GROUPS && p.probs) {
       exp += " " + t("exp_probs", { a: Math.round(p.probs[0] * 100), b: Math.round(p.probs[1] * 100), c: Math.round(p.probs[2] * 100) });
       if (p.probs.indexOf(Math.max(...p.probs)) !== g) exp += " " + t("exp_disagree");
     }
-    if (top) exp += " " + t("exp_factor", { f: label(top.spec), dir: top.delta > 0 ? t("dir_up") : t("dir_down") });
+    if (top) exp += " " + t("exp_factor", { f: top.ill ? ill(top.ill.k) : label(top.spec), dir: top.delta > 0 ? t("dir_up") : t("dir_down") });
     const nMiss = counts.missing + counts.unknown + counts.invalid;
     if (nMiss) exp += " " + t("exp_missing", { n: nMiss });
-    exp += " " + t("exp_end");
+    if (!p.illustrative) exp += " " + t("exp_end");
     html += `<div class="section"><h3>${esc(t("explain_title"))}</h3><p class="explain">${esc(exp)}</p></div>`;
 
     // 影响因素
@@ -356,11 +387,11 @@
     if (a.factors && a.factors.length) {
       html += `<ul class="factors">${a.factors.map(f => `<li>
         <span class="f-arrow ${f.delta > 0 ? "up" : "down"}" aria-hidden="true">${f.delta > 0 ? "▲" : "▼"}</span>
-        <span class="f-name">${esc(label(f.spec))}</span>
-        <span class="f-val">= ${esc(f.spec.type === "categorical" ? f.detail.shown : fmtNum(f.detail.raw))}</span>
+        <span class="f-name">${esc(f.ill ? ill(f.ill.k) : label(f.spec))}</span>
+        <span class="f-val">= ${esc(f.ill ? ill(f.ill.v) : f.spec.type === "categorical" ? f.detail.shown : fmtNum(f.detail.raw))}</span>
         <span class="f-eff">${esc(t(f.delta > 0 ? "factor_up" : "factor_down", { d: fmtDays(Math.abs(f.delta)) }))}</span></li>`).join("")}</ul>`;
     } else html += `<p class="muted">${esc(t("factor_none"))}</p>`;
-    html += `<p class="note">${esc(t("factors_note"))}</p></div>`;
+    html += `${p.illustrative ? "" : `<p class="note">${esc(t("factors_note"))}</p>`}</div>`;
 
     // 方案比较
     html += `<div class="section"><h3>${esc(t("cmp_title"))}</h3>`;
@@ -388,7 +419,7 @@
       const options = a.compare.map(c => `<option value="${esc(c.name)}" ${c.name === a.treatment ? "selected" : ""}>${esc(c.name)} · ${fmtDays(c.days)} ${esc(t("days"))}${enough(c) ? "" : " · " + esc(t("pick_low", { n: c.n }))}</option>`).join("");
       html += `<label class="pick"><span>${esc(t("pick_label"))}</span><select id="pick-trt">${options}</select></label>`;
       const bycases = state.cmpSort === "cases";
-      html += `<p>${esc(t("cmp_intro"))}</p>
+      html += `${p.illustrative ? "" : `<p>${esc(t("cmp_intro"))}</p>`}
         <div class="sortbar"><span class="sort-label">${esc(t("sort_label"))}</span>
           <div class="seg" role="group">
             <button data-sort="days" aria-pressed="${!bycases}">${esc(t("sort_days"))}</button>
@@ -410,7 +441,8 @@
     } else html += `<p class="muted">${esc(t("cmp_unavailable"))}</p>`;
     html += `</div>`;
 
-    // 数据质量
+    // 数据质量（示意结果没有真实输入，不显示）
+    if (!p.illustrative) {
     html += `<div class="section"><h3>${esc(t("quality_title"))}</h3><ul class="quality">`;
     const q = [];
     if (counts.missing) q.push(["warn", t("q_missing", { n: counts.missing })]);
@@ -426,6 +458,7 @@
         <td>${esc(label(s))}</td><td>${esc(MM.isMissing(d.raw) ? "—" : d.raw)}</td>
         <td>${esc(s.type === "categorical" ? (d.shown === null ? "nan" : d.shown) : fmtNum(d.shown))}</td><td>${esc(t("st_" + d.status))}</td></tr>`; }).join("")}
       </tbody></table></div></details></div>`;
+    }
 
     html += `<p class="disclaimer print-only">${esc(t("disclaimer"))}</p></div>`;
     $("#patient-detail").innerHTML = html;
@@ -462,7 +495,7 @@
       ? ["patient", "model", "predicted_days", "predicted_group", "P(<=90 days)", "P(91-365 days)", "P(>365 days)", "inputs_missing_or_replaced"]
       : ["patient", "model", "predicted_days", "inputs_missing_or_replaced"];
     const rows = state.patients.map(p => ({
-      patient: p.id, model: p.model, predicted_days: p.days.toFixed(1), predicted_group: I18N.en["group_" + groupOf(p.days)],
+      patient: p.id, model: p.illustrative ? "illustrative" : p.model, predicted_days: p.days.toFixed(1), predicted_group: I18N.en["group_" + groupOf(p.days)],
       "P(<=90 days)": p.probs ? p.probs[0].toFixed(3) : "", "P(91-365 days)": p.probs ? p.probs[1].toFixed(3) : "",
       "P(>365 days)": p.probs ? p.probs[2].toFixed(3) : "",
       inputs_missing_or_replaced: p.counts.missing + p.counts.unknown + p.counts.invalid,
@@ -628,7 +661,7 @@
       const ex = syntheticExamples();
       if (!ex) return;
       setMessages([]);
-      predictAll([ex.rows[0]], [t("ex_id", { n: 1 })], { example: true });
+      showIllustrative();
     });
     $("#show-example").addEventListener("click", () => { if (syntheticExamples()) openDialog(t("example_title"), exampleHtml()); });
     $("#dlg-body").addEventListener("click", e => {

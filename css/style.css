@@ -277,3 +277,6 @@ dialog { width: min(980px, 96vw); }
 .cmp-divider { margin: 12px 0 4px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--warn); font-size: .88rem; font-weight: 600; }
 @media print { .sortbar, .info-pop { display: none !important; } }
 .tag { white-space: nowrap; }
+
+.tag.tag-ill { background: #fff4d6; color: #8a5a00; border: 1px solid #f0c85a; font-weight: 600; }
+.ill-genes { margin: 8px 0 4px; }
