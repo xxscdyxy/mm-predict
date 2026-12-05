@@ -1,0 +1,200 @@
+{
+  "model": "xgb_classifier",
+  "task": "classification_3class",
+  "target": "D_PT_respdur",
+  "classes": [
+    "<=90 days",
+    "91-365 days",
+    ">365 days"
+  ],
+  "input_order_note": "The model input is a float32 vector in exactly this order; value = (raw_value_or_fill - mean) / std. Categorical: raw text -> code in 'categories' first.",
+  "features": [
+    {
+      "name": "ENST00000100000.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.520901679992676,
+      "mean": 4.520901679992676,
+      "std": 4.142211437225342,
+      "gene_symbol": "GENE0"
+    },
+    {
+      "name": "ENST00000100248.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 3.439661979675293,
+      "mean": 3.439661979675293,
+      "std": 3.590177059173584,
+      "gene_symbol": "GENE248"
+    },
+    {
+      "name": "ENST00000100401.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.431408405303955,
+      "mean": 4.431408405303955,
+      "std": 5.608933925628662,
+      "gene_symbol": "GENE401"
+    },
+    {
+      "name": "ENST00000100417.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.035563945770264,
+      "mean": 4.035563945770264,
+      "std": 4.441960334777832,
+      "gene_symbol": "GENE417"
+    },
+    {
+      "name": "ENST00000100290.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.519655227661133,
+      "mean": 4.519655227661133,
+      "std": 4.4820475578308105,
+      "gene_symbol": "GENE290"
+    },
+    {
+      "name": "ENST00000100425.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.148070812225342,
+      "mean": 4.148070812225342,
+      "std": 3.8155875205993652,
+      "gene_symbol": "GENE425"
+    },
+    {
+      "name": "ENST00000100387.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.20902156829834,
+      "mean": 4.20902156829834,
+      "std": 5.297142505645752,
+      "gene_symbol": "GENE387"
+    },
+    {
+      "name": "ENST00000100503.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 3.983865976333618,
+      "mean": 3.983865976333618,
+      "std": 4.200872898101807,
+      "gene_symbol": "GENE503"
+    },
+    {
+      "name": "ENST00000100448.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.738500118255615,
+      "mean": 4.738500118255615,
+      "std": 6.37939977645874,
+      "gene_symbol": "GENE448"
+    },
+    {
+      "name": "ENST00000100565.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.1576337814331055,
+      "mean": 4.1576337814331055,
+      "std": 5.1264543533325195,
+      "gene_symbol": "GENE565"
+    },
+    {
+      "name": "ENST00000100209.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.429789066314697,
+      "mean": 4.429789066314697,
+      "std": 5.174583435058594,
+      "gene_symbol": "GENE209"
+    },
+    {
+      "name": "ENST00000100019.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 3.703429698944092,
+      "mean": 3.703429698944092,
+      "std": 3.371812582015991,
+      "gene_symbol": "GENE19"
+    },
+    {
+      "name": "ENST00000100468.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.811859607696533,
+      "mean": 4.811859607696533,
+      "std": 6.215284824371338,
+      "gene_symbol": "GENE468"
+    },
+    {
+      "name": "ENST00000100005.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 3.6253104209899902,
+      "mean": 3.6253104209899902,
+      "std": 4.4303765296936035,
+      "gene_symbol": "GENE5"
+    },
+    {
+      "name": "ENST00000100048.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 3.928492546081543,
+      "mean": 3.928492546081543,
+      "std": 3.818561553955078,
+      "gene_symbol": "GENE48"
+    },
+    {
+      "name": "ENST00000100016.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.497535228729248,
+      "mean": 4.497535228729248,
+      "std": 5.266440391540527,
+      "gene_symbol": "GENE16"
+    },
+    {
+      "name": "ENST00000100211.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 5.124211311340332,
+      "mean": 5.124211311340332,
+      "std": 7.023615837097168,
+      "gene_symbol": "GENE211"
+    },
+    {
+      "name": "ENST00000100521.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.000133991241455,
+      "mean": 4.000133991241455,
+      "std": 4.394576549530029,
+      "gene_symbol": "GENE521"
+    },
+    {
+      "name": "ENST00000100599.1",
+      "kind": "gene",
+      "type": "numeric",
+      "fill_value": 4.423450946807861,
+      "mean": 4.423450946807861,
+      "std": 7.321641445159912,
+      "gene_symbol": "GENE599"
+    },
+    {
+      "name": "trtname",
+      "kind": "clinical",
+      "mean": 2.6619718309859155,
+      "std": 1.6310686203458535,
+      "type": "categorical",
+      "categories": {
+        "Bor-Cyc-Dex": 0,
+        "Bor-Dex": 1,
+        "Bor-Len-Dex": 2,
+        "Car-Len-Dex": 3,
+        "Dara-Len-Dex": 4,
+        "Len-Dex": 5
+      },
+      "unknown_category_maps_to": "Bor-Dex"
+    }
+  ]
+}

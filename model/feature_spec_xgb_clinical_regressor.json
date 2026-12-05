@@ -1,0 +1,63 @@
+{
+  "model": "xgb_clinical_regressor",
+  "task": "regression_days",
+  "target": "D_PT_respdur",
+  "classes": null,
+  "input_order_note": "The model input is a float32 vector in exactly this order; value = (raw_value_or_fill - mean) / std. Categorical: raw text -> code in 'categories' first.",
+  "features": [
+    {
+      "name": "D_LAB_chem_glucose",
+      "kind": "clinical",
+      "mean": 102.40330882583442,
+      "std": 18.85135404711572,
+      "type": "numeric",
+      "fill_value": 102.40330882583442
+    },
+    {
+      "name": "D_PT_age",
+      "kind": "clinical",
+      "mean": 60.978873239436616,
+      "std": 13.211960175846622,
+      "type": "numeric",
+      "fill_value": 60.978873239436616
+    },
+    {
+      "name": "D_IM_CD138_PC_PERCENT",
+      "kind": "clinical",
+      "mean": 47.78737510465844,
+      "std": 23.81145770438705,
+      "type": "numeric",
+      "fill_value": 47.78737510465844
+    },
+    {
+      "name": "D_PT_iss",
+      "kind": "clinical",
+      "mean": 1.5070422535211268,
+      "std": 1.1242930728718368,
+      "type": "categorical",
+      "categories": {
+        "I": 0,
+        "II": 1,
+        "III": 2,
+        "nan": 3
+      },
+      "unknown_category_maps_to": "I"
+    },
+    {
+      "name": "trtname",
+      "kind": "clinical",
+      "mean": 2.6619718309859155,
+      "std": 1.6310686203458535,
+      "type": "categorical",
+      "categories": {
+        "Bor-Cyc-Dex": 0,
+        "Bor-Dex": 1,
+        "Bor-Len-Dex": 2,
+        "Car-Len-Dex": 3,
+        "Dara-Len-Dex": 4,
+        "Len-Dex": 5
+      },
+      "unknown_category_maps_to": "Bor-Dex"
+    }
+  ]
+}

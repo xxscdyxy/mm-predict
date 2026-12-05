@@ -1,0 +1,68 @@
+{
+  "n_patients": 142,
+  "n_gene_features_available": 600,
+  "n_clinical_features_available": 7,
+  "top_k": 20,
+  "xgb_params": {
+    "n_estimators": 50,
+    "learning_rate": 0.3,
+    "max_depth": 6,
+    "tree_method": "exact",
+    "random_state": 42,
+    "n_jobs": 8
+  },
+  "cv_best_iterations_used": true,
+  "models": {
+    "xgb_regressor": {
+      "n_estimators": 8,
+      "task": "regression_days",
+      "train_metrics": {
+        "RMSE": 28.63549818180657,
+        "MAE": 19.762435268348373,
+        "R2": 0.984439344763681,
+        "Accuracy": 0.9507042253521126,
+        "F1_weighted": 0.9401284180683467,
+        "Precision_weighted": 0.9301777824639214,
+        "Recall_weighted": 0.9507042253521126,
+        "AUC_hardlabel_ovr": 0.7976455026455026
+      },
+      "n_features": 20
+    },
+    "xgb_classifier": {
+      "n_estimators": 5,
+      "task": "classification_3class",
+      "classes": [
+        "<=90 days",
+        "91-365 days",
+        ">365 days"
+      ],
+      "class_bins_days": [
+        90,
+        365
+      ],
+      "n_features": 20
+    },
+    "xgb_clinical_regressor": {
+      "n_estimators": 1,
+      "task": "regression_days",
+      "train_metrics": {
+        "RMSE": 188.2193781227489,
+        "MAE": 157.3115694287797,
+        "R2": 0.32772484313449846,
+        "Accuracy": 0.6830985915492958,
+        "F1_weighted": 0.5544817019270435,
+        "Precision_weighted": 0.46662368577663155,
+        "Recall_weighted": 0.6830985915492958,
+        "AUC_hardlabel_ovr": 0.5
+      },
+      "n_features": 5
+    }
+  },
+  "versions": {
+    "xgboost": "3.4.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "note": "train_metrics are on the training data and are optimistic; use step 2 test-set results to describe performance."
+}

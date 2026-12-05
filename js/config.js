@@ -1,0 +1,33 @@
+/*
+ * 网站设置 / Site settings
+ * 修改这里即可，不需要改其他代码。
+ */
+window.MM_CONFIG = {
+  // 模型文件所在文件夹（相对于 index.html）
+  MODEL_DIR: "model/",
+
+  // 研究数据接收地址。留空 = 不会向任何服务器发送数据；
+  // 医生选择“分享”时，只会在本机生成一个去标识化文件，由医生自己决定是否发送。
+  // 如果以后建立了研究服务器，在这里填写 https 地址，并同时在 index.html 的
+  // Content-Security-Policy 的 connect-src 里加入同一个地址，否则浏览器会拦截。
+  SHARE_ENDPOINT: "",
+
+  // 研究团队联系方式（医生撤回数据或提问用），例如 "mm-research@your-university.edu"。
+  // 会显示在数据贡献同意书下方。留空则显示“尚未设置”。
+  RESEARCH_CONTACT: "",
+
+  // 交叉验证（第 2 步，测试集）的平均绝对误差 MAE（天），每个模型一个数字。
+  // 来自 model/MODEL_CARD.md 的表格：XGBoost_Top146 -> xgb_regressor，XGBoost_Clinical_Top20 -> xgb_clinical_regressor。
+  // 结果页会显示“平均误差约 ±X 天”。换模型后请更新；不知道就写 null，网站不会显示误差。
+  MODEL_TEST_MAE_DAYS: null,   // 测试模型：不显示误差。换真实模型后改为 { xgb_regressor: 356, xgb_clinical_regressor: 344 }
+
+  // 某个治疗方案在训练数据中的患者数少于这个数时，提示“样本少，结果不可靠”
+  MIN_TREATMENT_COUNT: 20,
+
+  // 标准化后的数值超过这个绝对值时，提示“超出训练数据常见范围”
+  OUT_OF_RANGE_Z: 4,
+
+  // 用于分享时的年龄处理：年龄 >= 这个值的一律写成这个值（HIPAA 去标识化规则：90 岁以上合并）
+  AGE_CAP: 90,
+  AGE_COLUMNS: ["D_PT_age", "DEMOG_PATIENTAGE"],
+};

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 安全策略：页面只能从本网站加载文件、只能连接本网站，浏览器会阻止向其他网站发送数据。
+     如果以后在 js/config.js 设置了 SHARE_ENDPOINT，需要把该地址加入 connect-src。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>多发性骨髓瘤治疗预测助手</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">MM</div>
+    <div>
+      <div class="title" data-i18n="app_title"></div>
+      <div class="subtitle" data-i18n="app_sub"></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="badge-local" title=""><span class="lock" aria-hidden="true"></span><span data-i18n="badge_local"></span></span>
+    <button class="btn-link" id="btn-privacy" data-i18n="btn_privacy"></button>
+    <button class="btn-link" id="btn-about" data-i18n="btn_about"></button>
+    <label class="lang-select"><span class="sr-only" data-i18n="lang_label"></span>
+      <select id="lang-select" aria-label="Language / 语言 / Idioma">
+        <option value="zh">中文</option><option value="en">English</option><option value="es">Español</option>
+      </select></label>
+  </div>
+</header>
+
+<div id="banner-demo" class="banner banner-danger" hidden><strong>!</strong> <span data-i18n="demo_banner"></span></div>
+<div id="banner-model" class="banner banner-info"><span class="spinner"></span> <span data-i18n="loading_model"></span></div>
+<div id="banner-nomodel" class="banner banner-danger" hidden data-i18n="no_model"></div>
+<div id="banner-errors" class="banner banner-warn" hidden></div>
+
+<main class="container">
+  <p class="disclaimer" data-i18n="disclaimer"></p>
+
+  <section class="promise">
+    <div class="promise-title" data-i18n="promise_title"></div>
+    <ul>
+      <li><span class="pi" aria-hidden="true">1</span><span data-i18n="promise_1"></span></li>
+      <li><span class="pi" aria-hidden="true">2</span><span data-i18n="promise_2"></span></li>
+      <li><span class="pi" aria-hidden="true">3</span><span data-i18n="promise_3"></span></li>
+    </ul>
+  </section>
+
+  <!-- 第 1 步 -->
+  <section class="card" id="step1">
+    <h2><span class="stepnum">1</span><span data-i18n="step1"></span></h2>
+
+    <div class="model-choice">
+      <div class="label" data-i18n="model_choice"></div>
+      <div class="choice-row" id="model-choice"></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="upload" role="tab" data-i18n="tab_upload"></button>
+      <button class="tab" data-tab="manual" role="tab" data-i18n="tab_manual"></button>
+    </div>
+
+    <div class="tabpanel" id="tab-upload">
+      <label class="dropzone" id="dropzone" tabindex="0">
+        <input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv" hidden>
+        <div class="drop-icon" aria-hidden="true">⇪</div>
+        <div class="drop-title" data-i18n="drop_title"></div>
+        <div class="drop-note" data-i18n="drop_note"></div>
+      </label>
+      <div class="upload-links">
+        <span class="muted" data-i18n="excel_note"></span>
+        <button class="btn-link" id="tmpl-full" data-i18n="tmpl_full"></button>
+        <button class="btn-link" id="tmpl-clin" data-i18n="tmpl_clin"></button>
+        <button class="btn-link" id="show-example" data-i18n="example_btn"></button>
+        <button class="btn-link" id="try-example" data-i18n="ex_try"></button>
+      </div>
+    </div>
+
+    <div class="tabpanel" id="tab-manual" hidden>
+      <p class="muted" data-i18n="manual_intro"></p>
+      <form id="manual-form" class="form-grid" autocomplete="off"></form>
+      <div class="actions"><button class="btn-primary" id="manual-predict" data-i18n="btn_predict"></button></div>
+    </div>
+
+    <div id="input-messages"></div>
+  </section>
+
+  <!-- 第 2 步 -->
+  <section class="card" id="step2" hidden>
+    <h2><span class="stepnum">2</span><span data-i18n="step2"></span></h2>
+    <div id="patient-list"></div>
+    <div id="patient-detail"></div>
+    <div class="actions no-print">
+      <button class="btn-secondary" id="btn-print" data-i18n="btn_print"></button>
+      <button class="btn-secondary" id="btn-csv" data-i18n="btn_csv"></button>
+      <button class="btn-ghost" id="btn-clear" data-i18n="btn_clear"></button>
+    </div>
+  </section>
+
+  <!-- 第 3 步 -->
+  <section class="card no-print" id="step3" hidden>
+    <h2><span class="stepnum">3</span><span data-i18n="step3"></span></h2>
+    <p data-i18n="share_intro"></p>
+    <div class="share-options">
+      <label class="option-card">
+        <input type="radio" name="share" value="local" checked>
+        <div><div class="opt-title" data-i18n="opt_local"></div><div class="opt-desc" data-i18n="opt_local_d"></div></div>
+      </label>
+      <label class="option-card">
+        <input type="radio" name="share" value="share">
+        <div><div class="opt-title" data-i18n="opt_share"></div><div class="opt-desc" id="opt-share-desc"></div></div>
+      </label>
+    </div>
+    <div id="share-panel" hidden>
+      <div class="share-settings">
+        <label><input type="checkbox" id="share-genes"> <span data-i18n="share_genes"></span></label>
+        <label><input type="checkbox" id="share-outcome" checked> <span data-i18n="share_outcome"></span></label>
+      </div>
+      <fieldset class="contrib" id="contrib">
+        <legend data-i18n="contrib_title"></legend>
+        <p class="muted small" data-i18n="contrib_intro"></p>
+        <div class="form-grid">
+          <label class="field"><span data-i18n="contrib_name"></span><input id="c-name" type="text" maxlength="80" autocomplete="name"></label>
+          <label class="field"><span data-i18n="contrib_inst"></span><input id="c-inst" type="text" maxlength="120" autocomplete="organization"></label>
+          <label class="field"><span data-i18n="contrib_email"></span><input id="c-email" type="email" maxlength="120" autocomplete="email"></label>
+          <label class="field"><span data-i18n="contrib_role"></span><input id="c-role" type="text" maxlength="80"></label>
+        </div>
+        <div class="checks">
+          <label class="consent"><input type="checkbox" class="c-check" id="c1"> <span data-i18n="contrib_c1"></span></label>
+          <label class="consent"><input type="checkbox" class="c-check" id="c2"> <span data-i18n="contrib_c2"></span></label>
+          <label class="consent"><input type="checkbox" class="c-check" id="c3"> <span data-i18n="contrib_c3"></span></label>
+          <label class="consent"><input type="checkbox" class="c-check" id="c4"> <span data-i18n="contrib_c4"></span></label>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span data-i18n="contrib_sign"></span><input id="c-sign" type="text" maxlength="80"></label>
+          <label class="field"><span data-i18n="contrib_date"></span><input id="c-date" type="text" readonly></label>
+        </div>
+        <p class="note" id="c-contact"></p>
+        <p class="note warn-text" id="c-status"></p>
+      </fieldset>
+      <div class="muted preview-label" data-i18n="share_preview"></div>
+      <pre id="share-preview" class="preview"></pre>
+      <p id="share-dest" class="note"></p>
+      <div class="actions"><button class="btn-primary" id="share-go" disabled></button></div>
+      <div id="share-result"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer muted">
+  <span data-i18n="badge_local"></span> · <span id="footer-model"></span> · <button class="btn-link" id="btn-download-model" data-i18n="btn_download_model"></button>
+</footer>
+
+<dialog id="dlg">
+  <div class="dlg-head"><h3 id="dlg-title"></h3><button class="btn-link" id="dlg-close" data-i18n="close"></button></div>
+  <div id="dlg-body"></div>
+</dialog>
+
+<script src="vendor/ort/ort.wasm.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n_es.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "xgb_regressor": {
+    "onnx_file": "xgb_regressor.onnx",
+    "n_features": 20,
+    "max_abs_diff_vs_xgboost": 0.0001220703125,
+    "onnx_outputs": [
+      "variable"
+    ],
+    "max_abs_diff_spec_vs_preprocessor": 9.5367431640625e-07
+  },
+  "xgb_classifier": {
+    "onnx_file": "xgb_classifier.onnx",
+    "n_features": 20,
+    "max_abs_diff_vs_xgboost": 1.1920928955078125e-07,
+    "onnx_outputs": [
+      "label",
+      "probabilities"
+    ],
+    "max_abs_diff_spec_vs_preprocessor": 9.5367431640625e-07
+  },
+  "xgb_clinical_regressor": {
+    "onnx_file": "xgb_clinical_regressor.onnx",
+    "n_features": 5,
+    "max_abs_diff_vs_xgboost": 0.0,
+    "onnx_outputs": [
+      "variable"
+    ],
+    "max_abs_diff_spec_vs_preprocessor": 0.0
+  }
+}

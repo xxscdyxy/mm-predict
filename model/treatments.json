@@ -1,0 +1,19 @@
+{
+  "column": "trtname",
+  "treatments": [
+    "Bor-Cyc-Dex",
+    "Bor-Dex",
+    "Bor-Len-Dex",
+    "Car-Len-Dex",
+    "Dara-Len-Dex",
+    "Len-Dex"
+  ],
+  "counts": {
+    "Bor-Dex": 29,
+    "Len-Dex": 26,
+    "Car-Len-Dex": 25,
+    "Bor-Len-Dex": 24,
+    "Dara-Len-Dex": 24,
+    "Bor-Cyc-Dex": 14
+  }
+}
