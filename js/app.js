@@ -95,7 +95,8 @@
     const el = $("#model-choice");
     const m = bundle ? bundle.models : {};
     const opts = [["auto", t("mc_auto"), t("mc_auto_d")]];
-    if (m.xgb_regressor) opts.push(["full", t("mc_full"), t("mc_full_d", { n: m.xgb_regressor.features.length })]);
+    const fm = m[fullName()];
+    if (fm) opts.push(["full", t("mc_full") + (fullName() === "mmnn" ? " (MMNN)" : ""), t("mc_full_d", { n: fm.features.length })]);
     if (m.xgb_clinical_regressor) opts.push(["clin", t("mc_clin"), t("mc_clin_d", { n: m.xgb_clinical_regressor.features.length })]);
     el.innerHTML = opts.map(([v, name, d]) => `
       <label class="chip-option ${state.modelChoice === v ? "on" : ""}">
@@ -109,16 +110,23 @@
     }));
   }
 
+  // 完整模型：config 里 FULL_MODEL 指定的模型（例如 "mmnn"）；没有这个模型文件时用 xgb_regressor
+  function fullName() {
+    const m = bundle ? bundle.models : {};
+    return CFG.FULL_MODEL && m[CFG.FULL_MODEL] ? CFG.FULL_MODEL : "xgb_regressor";
+  }
+
   function chooseModel(row) {
     const m = bundle.models;
-    if (state.modelChoice === "full" && m.xgb_regressor) return "xgb_regressor";
+    const full = fullName();
+    if (state.modelChoice === "full" && m[full]) return full;
     if (state.modelChoice === "clin" && m.xgb_clinical_regressor) return "xgb_clinical_regressor";
-    if (m.xgb_regressor) {
-      const hasGene = m.xgb_regressor.features.some(f => f.kind === "gene" && !MM.isMissing(row[f.name]));
-      const anyGene = m.xgb_regressor.features.some(f => f.kind === "gene");
-      if (hasGene || !anyGene || !m.xgb_clinical_regressor) return "xgb_regressor";
+    if (m[full]) {
+      const hasGene = m[full].features.some(f => f.kind === "gene" && !MM.isMissing(row[f.name]));
+      const anyGene = m[full].features.some(f => f.kind === "gene");
+      if (hasGene || !anyGene || !m.xgb_clinical_regressor) return full;
     }
-    return m.xgb_clinical_regressor ? "xgb_clinical_regressor" : "xgb_regressor";
+    return m.xgb_clinical_regressor ? "xgb_clinical_regressor" : full;
   }
 
   // ---------- 手动填写 ----------
@@ -253,7 +261,7 @@
         <thead><tr><th>${esc(t("col_patient"))}</th><th>${esc(t("col_model"))}</th><th class="num">${esc(t("col_days"))}</th>
         <th>${esc(t("col_group"))}</th><th class="num">${esc(t("col_missing"))}</th><th></th></tr></thead><tbody>
         ${ps.map((p, i) => `<tr class="${i === state.selected ? "sel" : ""}">
-          <td>${esc(p.id)}</td><td>${esc(p.model === "xgb_clinical_regressor" ? t("model_clin") : t("model_full"))}</td>
+          <td>${esc(p.id)}</td><td>${esc(p.model === "xgb_clinical_regressor" ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</td>
           <td class="num">${fmtDays(p.days)}</td><td><span class="grp grp${groupOf(p.days)}">${esc(t("group_short")[groupOf(p.days)])}</span></td>
           <td class="num">${p.counts.missing + p.counts.unknown + p.counts.invalid}</td>
           <td><button class="btn-link" data-view="${i}">${esc(t("view"))}</button></td></tr>`).join("")}
@@ -306,7 +314,7 @@
         ${genes.length ? `<details><summary>${esc(t("ex_genes", { n: genes.length }))}</summary>${kv(genes)}</details>` : ""}</div>
         <h3 class="out-head">${esc(t("ex_output_title"))}</h3>`;
     }
-    html += `<div class="detail-head"><div class="pid">${esc(p.id)} · ${esc(isClin ? t("model_clin") : t("model_full"))}</div></div>`;
+    html += `<div class="detail-head"><div class="pid">${esc(p.id)} · ${esc(isClin ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</div></div>`;
 
     // 主要结果
     html += `<div class="hero">
@@ -417,7 +425,7 @@
     const m = bundle.models[name];
     if (!m) return;
     const header = ["patient_id", ...m.features.map(f => f.name)];
-    download(`template_${name === "xgb_regressor" ? "full" : "clinical"}.csv`, MMCSV.toCSV(header, []), "text/csv;charset=utf-8");
+    download(`template_${name === "xgb_clinical_regressor" ? "clinical" : "full"}.csv`, MMCSV.toCSV(header, []), "text/csv;charset=utf-8");
   }
 
   // ---------- 合成示例数据 ----------
@@ -428,7 +436,7 @@
   }
   function allFeatures() {
     const seen = new Map();
-    const order = ["xgb_clinical_regressor", "xgb_regressor", "xgb_classifier"];
+    const order = ["xgb_clinical_regressor", fullName()];
     for (const name of order) {
       const m = bundle.models[name];
       if (!m) continue;
@@ -476,7 +484,7 @@
     const { feats, rows } = syntheticExamples();
     const clin = feats.filter(x => x.spec.kind !== "gene"), genes = feats.filter(x => x.spec.kind === "gene");
     const shownGenes = genes.slice(0, 5);
-    const used = x => [...x.models].map(m => m === "xgb_regressor" ? t("used_full") : t("used_clin")).join(" / ");
+    const used = x => [...x.models].map(m => m === "xgb_clinical_regressor" ? t("used_clin") : t("used_full")).join(" / ");
     const row = x => {
       const f = x.spec;
       const type = f.kind === "gene" ? t("type_gene") : f.type === "categorical" ? t("type_categorical") : t("type_numeric");
@@ -640,7 +648,7 @@
     ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
     ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
     dz.addEventListener("drop", e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
-    $("#tmpl-full").addEventListener("click", () => downloadTemplate("xgb_regressor"));
+    $("#tmpl-full").addEventListener("click", () => downloadTemplate(fullName()));
     $("#tmpl-clin").addEventListener("click", () => downloadTemplate("xgb_clinical_regressor"));
     $("#try-example").addEventListener("click", () => {
       const ex = syntheticExamples();

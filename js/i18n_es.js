@@ -64,7 +64,7 @@ window.MM_I18N.es = {
   treatment_used: "Para el régimen: {t}",
   treatment_defaulted: "(No se indicó régimen; se usó el más frecuente en los datos de entrenamiento, «{t}»)",
   prob_title: "Probabilidad de cada resultado (clasificador)",
-  prob_none: "El modelo solo clínico predice únicamente los días; el grupo se obtiene a partir de los días previstos.",
+  prob_none: "Este modelo predice únicamente los días, sin probabilidades por grupo; el grupo se obtiene a partir de los días previstos.",
   explain_title: "Resumen en lenguaje sencillo",
   factors_title: "Variables con mayor influencia en esta predicción",
   factors_note: "Método: se sustituye una variable por el promedio de los datos de entrenamiento y se observa cuántos días cambia la predicción. Es una aproximación de un factor cada vez, no un efecto causal.",

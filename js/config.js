@@ -10,6 +10,13 @@ window.MM_CONFIG = {
   // 正式版上线时改为 false。
   DEMO_MODE: true,
 
+  // “完整模型”（基因 + 临床）用哪一个：
+  //   "mmnn"          = MMNN 神经网络（需要 model/mmnn.onnx，用 tools/export_mmnn_onnx.py 生成）
+  //   "xgb_regressor" = XGBoost
+  // 指定的模型文件不存在时自动用 XGBoost。只有 XGBoost 有“三组概率”，用 MMNN 时不显示概率。
+  // “仅临床模型”目前只有 XGBoost 版本。
+  FULL_MODEL: "mmnn",
+
   // 研究数据接收地址。留空 = 不会向任何服务器发送数据；
   // 医生选择“分享”时，只会在本机生成一个去标识化文件，由医生自己决定是否发送。
   // 如果以后建立了研究服务器，在这里填写 https 地址，并同时在 index.html 的
