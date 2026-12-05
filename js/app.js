@@ -179,6 +179,24 @@
   // ---------- 预测 ----------
   async function predictAll(rows, ids, opts) {
     const patients = rows.map((row, i) => ({ id: ids[i], row, model: chooseModel(row), isExample: !!(opts && opts.example) }));
+    await computePatients(patients);
+    state.patients = patients;
+    state.selected = patients.length === 1 ? 0 : -1;
+    $("#step2").hidden = false;
+    renderResults();
+    if (state.selected === 0) await showDetail(0);
+    $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // 医生自己选一个方案：只改这位患者的 trtname，重新预测
+  async function changeTreatment(p, tr) {
+    p.row = Object.assign({}, p.row, { trtname: tr });
+    p.analysis = null;
+    await computePatients([p]);
+    await showDetail(state.patients.indexOf(p));
+  }
+
+  async function computePatients(patients) {
     // 按模型分组批量运行
     for (const name of new Set(patients.map(p => p.model))) {
       const group = patients.filter(p => p.model === name);
@@ -204,12 +222,6 @@
       const genes = d.filter(x => x.kind === "gene");
       p.geneMissingPct = genes.length ? Math.round(100 * genes.filter(x => x.status === "missing").length / genes.length) : 0;
     });
-    state.patients = patients;
-    state.selected = patients.length === 1 ? 0 : -1;
-    $("#step2").hidden = false;
-    renderResults();
-    if (state.selected === 0) await showDetail(0);
-    $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // 方案比较 + 影响因素（只在查看某位患者时计算）
@@ -363,6 +375,20 @@
         value: c.days, valueText: `${fmtDays(c.days)} ${t("days")}`, highlight: c.name === a.treatment,
         tip: `${c.name}: ${fmtDays(c.days)} ${t("days")}` });
       const main = a.compare.filter(c => !isLow(c)), low = a.compare.filter(isLow);
+      const enough = c => c.n === undefined || c.n >= CFG.MIN_TREATMENT_COUNT;
+      const rec = a.compare.find(enough);                  // a.compare 已按预测天数从长到短排序
+      const lowBest = a.compare.find(c => !enough(c));
+      if (rec) {
+        html += `<div class="rec">
+          <div class="rec-label">${esc(t("rec_label", { m: CFG.MIN_TREATMENT_COUNT }))}</div>
+          <div class="rec-name">${esc(rec.name)}${rec.name === a.treatment ? ` <span class="tag">${esc(t("cmp_current"))}</span>` : ""}</div>
+          <div class="rec-sub">${esc(t("rec_sub", { d: fmtDays(rec.days), m: fmtMonths(rec.days), n: rec.n === undefined ? "—" : rec.n }))}</div>
+          ${rec.name !== a.treatment ? `<button class="btn-secondary small-btn" data-pick="${esc(rec.name)}">${esc(t("rec_use"))}</button>` : ""}
+          ${lowBest && lowBest.days > rec.days ? `<p class="rec-note">${esc(t("rec_low_longer", { t: lowBest.name, d: fmtDays(lowBest.days), n: lowBest.n, m: CFG.MIN_TREATMENT_COUNT }))}</p>` : ""}
+        </div>`;
+      }
+      const options = a.compare.map(c => `<option value="${esc(c.name)}" ${c.name === a.treatment ? "selected" : ""}>${esc(c.name)} · ${fmtDays(c.days)} ${esc(t("days"))}${enough(c) ? "" : " · " + esc(t("pick_low", { n: c.n }))}</option>`).join("");
+      html += `<label class="pick"><span>${esc(t("pick_label"))}</span><select id="pick-trt">${options}</select></label>`;
       html += `<p>${esc(t("cmp_intro"))}</p><div class="bars cmp">${bars(main.map(toItem), max)}</div>`;
       if (low.length) html += `<details class="cmp-low"><summary>${esc(t("cmp_show_low", { n: low.length, m: CFG.MIN_TREATMENT_COUNT }))}</summary>
         <div class="bars cmp">${bars(low.map(toItem), max)}</div></details>`;
@@ -390,6 +416,9 @@
 
     html += `<p class="disclaimer print-only">${esc(t("disclaimer"))}</p></div>`;
     $("#patient-detail").innerHTML = html;
+    const sel = $("#pick-trt");
+    if (sel) sel.addEventListener("change", () => changeTreatment(p, sel.value));
+    $("#patient-detail").querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => changeTreatment(p, b.dataset.pick)));
   }
 
   // ---------- 下载 ----------

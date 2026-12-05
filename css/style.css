@@ -254,3 +254,14 @@ dialog { width: min(980px, 96vw); }
 @media (max-width: 760px) { .foot-wrap { grid-template-columns: minmax(0, 1fr); } }
 @media print { .footer-band { display: none !important; } }
 .hero.single { grid-template-columns: 1fr; }
+
+/* 推荐方案 + 自选方案 */
+.rec { border: 1px solid #9fd1b0; background: #ecf7f0; border-radius: var(--radius); padding: 12px 16px; margin: 6px 0 14px; }
+.rec-label { font-size: .85rem; color: #14532d; font-weight: 600; }
+.rec-name { font-size: 1.15rem; font-weight: 700; margin: 2px 0; overflow-wrap: anywhere; }
+.rec-sub { font-size: .92rem; }
+.rec-note { font-size: .88rem; color: var(--warn); margin: 8px 0 0; }
+.small-btn { margin-top: 8px; padding: 5px 12px; font-size: .88rem; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 12px; font-size: .92rem; }
+.pick select { font: inherit; padding: 6px 8px; border: 1px solid #c9d1dc; border-radius: 6px; max-width: 100%; }
+@media print { .pick, .small-btn { display: none !important; } }
