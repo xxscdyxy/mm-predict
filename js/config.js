@@ -6,6 +6,10 @@ window.MM_CONFIG = {
   // 模型文件所在文件夹（相对于 index.html）
   MODEL_DIR: "model/",
 
+  // 测试版 / 演示模式：页面顶部显示“测试版本”，不显示任何准确度数字，并突出“邀请贡献数据”。
+  // 正式版上线时改为 false。
+  DEMO_MODE: true,
+
   // 研究数据接收地址。留空 = 不会向任何服务器发送数据；
   // 医生选择“分享”时，只会在本机生成一个去标识化文件，由医生自己决定是否发送。
   // 如果以后建立了研究服务器，在这里填写 https 地址，并同时在 index.html 的
@@ -19,7 +23,7 @@ window.MM_CONFIG = {
   // 交叉验证（第 2 步，测试集）的平均绝对误差 MAE（天），每个模型一个数字。
   // 来自 model/MODEL_CARD.md 的表格：XGBoost_Top146 -> xgb_regressor，XGBoost_Clinical_Top20 -> xgb_clinical_regressor。
   // 结果页会显示“平均误差约 ±X 天”。换模型后请更新；不知道就写 null，网站不会显示误差。
-  MODEL_TEST_MAE_DAYS: null,   // 测试模型：不显示误差。换真实模型后改为 { xgb_regressor: 356, xgb_clinical_regressor: 344 }
+  MODEL_TEST_MAE_DAYS: null,   // 测试模型：不显示误差
 
   // 某个治疗方案在训练数据中的患者数少于这个数时，提示“样本少，结果不可靠”
   MIN_TREATMENT_COUNT: 20,

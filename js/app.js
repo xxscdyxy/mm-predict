@@ -45,6 +45,12 @@
   function applyI18n() {
     document.documentElement.lang = { zh: "zh-CN", en: "en", es: "es" }[lang];
     $("#lang-select").value = lang;
+    $("#banner-demo-text").textContent = CFG.DEMO_MODE
+      ? t("beta_banner") + (bundle && bundle.info && bundle.info.demo ? " " + t("beta_banner_sim") : "")
+      : t("demo_banner");
+    $("#beta-tag").hidden = !CFG.DEMO_MODE;
+    $("#cta").hidden = !CFG.DEMO_MODE;
+    $("#cta-contact").textContent = CFG.RESEARCH_CONTACT ? t("cta_contact", { c: CFG.RESEARCH_CONTACT }) : "";
     $("#share-result").innerHTML = "";
     $("#c-date").value = today();
     const contact = CFG.RESEARCH_CONTACT ? CFG.RESEARCH_CONTACT : t("contrib_contact_missing");
@@ -74,7 +80,7 @@
       $("#banner-errors").hidden = false;
       $("#banner-errors").textContent = t("model_errors") + bundle.errors.join("; ");
     }
-    if (bundle.info && bundle.info.demo) $("#banner-demo").hidden = false;
+    if ((bundle.info && bundle.info.demo) || CFG.DEMO_MODE) $("#banner-demo").hidden = false;
     applyI18n();
   }
 
@@ -298,7 +304,8 @@
         <div class="hero-number">${fmtDays(p.days)}<span class="unit">${esc(t("days"))}</span></div>
         <div class="hero-sub">${esc(t("months", { m: fmtMonths(p.days) }))} · <span class="grp grp${g}">${esc(t("group_" + g))}</span></div>
         ${a.compare ? `<div class="hero-trt">${esc(t("treatment_used", { t: trt }))} ${a.treatmentDefaulted ? esc(t("treatment_defaulted", { t: trt })) : ""}</div>` : ""}
-        <div class="hero-note">${esc(maeFor(p.model) ? t("mae_note", { v: maeFor(p.model) }) : t("no_mae_note"))}</div>
+        ${CFG.DEMO_MODE ? `<div class="hero-note">${esc(t("beta_result_note"))}</div>`
+          : `<div class="hero-note">${esc(maeFor(p.model) ? t("mae_note", { v: maeFor(p.model) }) : t("no_mae_note"))}</div>`}
       </div>
       <div class="hero-side">
         <div class="side-title">${esc(t("prob_title"))}</div>
@@ -602,7 +609,9 @@
       return `<li><b>${esc(m.name)}</b>: ${esc(t("about_inputs", { n: m.features.length }))}${c ? ` · ${esc(t("about_onnx", { v: Number(c.max_abs_diff_vs_xgboost).toExponential(1) }))}` : ""}</li>`;
     }).join("")}</ul>`;
     h += `<h4>${esc(t("about_limits"))}</h4><ul>${t("limits").map(s => `<li>${esc(s)}</li>`).join("")}</ul>`;
-    if (bundle.modelCard) h += `<h4>${esc(t("about_card"))}</h4><pre class="preview">${esc(bundle.modelCard)}</pre>`;
+    // 演示模式不显示 MODEL_CARD（其中有准确度表格）
+    if (bundle.modelCard && !CFG.DEMO_MODE) h += `<h4>${esc(t("about_card"))}</h4><pre class="preview">${esc(bundle.modelCard)}</pre>`;
+    if (CFG.DEMO_MODE) h = `<div class="banner banner-info">${esc(t("beta_about"))}</div>` + h;
     return h;
   }
 
@@ -632,6 +641,16 @@
     $("#dlg-body").addEventListener("click", e => {
       if (e.target.id === "ex-download") downloadExample();
       if (e.target.id === "ex-try") { $("#dlg").close(); $("#try-example").click(); }
+    });
+    $("#cta-btn").addEventListener("click", () => {
+      if (state.patients.length) {
+        document.querySelector('input[name="share"][value="share"]').checked = true;
+        renderShare();
+        $("#step3").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        setMessages([{ type: "info", text: () => t("cta_need_predict") }]);
+        $("#step1").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
     $("#btn-download-model").addEventListener("click", () => openDialog(t("model_download_title"), modelDownloadHtml()));
     ["c-name", "c-inst", "c-email", "c-role", "c-sign"].forEach(id => $("#" + id).addEventListener("input", renderShare));

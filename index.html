@@ -16,7 +16,7 @@
   <div class="brand">
     <div class="logo" aria-hidden="true">MM</div>
     <div>
-      <div class="title" data-i18n="app_title"></div>
+      <div class="title"><span data-i18n="app_title"></span> <span class="beta-tag" id="beta-tag" hidden data-i18n="beta_tag"></span></div>
       <div class="subtitle" data-i18n="app_sub"></div>
     </div>
   </div>
@@ -31,7 +31,7 @@
   </div>
 </header>
 
-<div id="banner-demo" class="banner banner-danger" hidden><strong>!</strong> <span data-i18n="demo_banner"></span></div>
+<div id="banner-demo" class="banner banner-danger" hidden><strong>!</strong> <span id="banner-demo-text"></span></div>
 <div id="banner-model" class="banner banner-info"><span class="spinner"></span> <span data-i18n="loading_model"></span></div>
 <div id="banner-nomodel" class="banner banner-danger" hidden data-i18n="no_model"></div>
 <div id="banner-errors" class="banner banner-warn" hidden></div>
@@ -46,6 +46,20 @@
       <li><span class="pi" aria-hidden="true">2</span><span data-i18n="promise_2"></span></li>
       <li><span class="pi" aria-hidden="true">3</span><span data-i18n="promise_3"></span></li>
     </ul>
+  </section>
+
+  <section class="cta" id="cta" hidden>
+    <div>
+      <div class="cta-title" data-i18n="cta_title"></div>
+      <p data-i18n="cta_body"></p>
+      <ul class="cta-steps">
+        <li data-i18n="cta_s1"></li>
+        <li data-i18n="cta_s2"></li>
+        <li data-i18n="cta_s3"></li>
+      </ul>
+      <p class="small muted" id="cta-contact"></p>
+    </div>
+    <div class="cta-actions"><button class="btn-primary" id="cta-btn" data-i18n="cta_btn"></button></div>
   </section>
 
   <!-- 第 1 步 -->

@@ -211,3 +211,13 @@ dialog { width: min(980px, 96vw); }
 @media print { .promise { display: none !important; } }
 .preview-label { margin-top: 14px; }
 .cmp-low { margin-top: 6px; }
+
+/* 测试版 + 邀请贡献 */
+.beta-tag { display: inline-block; font-size: .72rem; font-weight: 700; color: #fff; background: #c2410c; border-radius: 4px; padding: 1px 7px; vertical-align: 2px; margin-left: 4px; }
+.cta { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  background: var(--primary-soft); border: 1px solid #c4d7ef; border-radius: var(--radius); padding: 16px 20px; margin-bottom: 18px; }
+.cta > div:first-child { flex: 1 1 520px; }
+.cta-title { font-weight: 650; font-size: 1.02rem; color: var(--primary); margin-bottom: 4px; }
+.cta p { margin: 4px 0; font-size: .92rem; }
+.cta-steps { margin: 6px 0 0; padding-left: 20px; font-size: .9rem; }
+@media print { .cta, .beta-tag { display: none !important; } }
