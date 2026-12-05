@@ -235,3 +235,21 @@ dialog { width: min(980px, 96vw); }
 .kv .v { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .out-head { margin: 4px 0 10px; }
 @media print { .one-example { display: none !important; } }
+
+/* 语言按钮（与 PlasmaLENS 相同的样式） */
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.lang button { border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; padding: 6px 12px; cursor: pointer; min-height: 34px; }
+.lang button[aria-pressed="true"] { background: var(--primary); color: #fff; font-weight: 600; }
+.lang button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* 页面底部：欢迎帮助改进 + 说明 */
+.footer-band { border-top: 1px solid var(--line); background: var(--surface); padding: 28px 20px 36px; }
+.foot-wrap { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.share-card { border: 1px solid #c4d7ef; background: var(--primary-soft); border-radius: var(--radius); padding: 16px 20px; }
+.share-card h3 { margin: 0 0 6px; }
+.share-card p { font-size: 15px; margin: 6px 0; }
+.contact a { color: var(--primary); font-weight: 600; overflow-wrap: anywhere; }
+.fine p { font-size: 13px; color: var(--text-2); margin: 6px 0; }
+.beta { display: inline-block; font-weight: 600; color: #9a3412; background: #fff1e6; border-radius: 6px; padding: 1px 8px; margin-right: 4px; }
+@media (max-width: 760px) { .foot-wrap { grid-template-columns: minmax(0, 1fr); } }
+@media print { .footer-band { display: none !important; } }

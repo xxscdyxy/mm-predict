@@ -44,25 +44,19 @@
 
   function applyI18n() {
     document.documentElement.lang = { zh: "zh-CN", en: "en", es: "es" }[lang];
-    $("#lang-select").value = lang;
+    document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     $("#banner-demo-text").textContent = CFG.DEMO_MODE
       ? t("beta_banner") + " " + (bundle && bundle.info && bundle.info.demo ? t("beta_banner_sim") : t("beta_banner_real"))
       : t("demo_banner");
     $("#beta-tag").hidden = !CFG.DEMO_MODE;
-    $("#cta").hidden = !CFG.DEMO_MODE;
-    $("#cta-contact").textContent = CFG.RESEARCH_CONTACT ? t("cta_contact", { c: CFG.RESEARCH_CONTACT }) : "";
-    $("#share-result").innerHTML = "";
-    $("#c-date").value = today();
-    const contact = CFG.RESEARCH_CONTACT ? CFG.RESEARCH_CONTACT : t("contrib_contact_missing");
-    $("#c-contact").textContent = t("contrib_contact", { c: contact });
+    const mail = $("#contact-email");
+    mail.textContent = CFG.CONTACT_EMAIL; mail.href = "mailto:" + CFG.CONTACT_EMAIL;
     document.title = t("app_title");
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
-    $("#opt-share-desc").textContent = t("opt_share_d", { age: CFG.AGE_CAP });
     renderModelChoice();
     renderManualForm();
     renderMessages();
     renderResults();
-    renderShare();
     renderFooter();
   }
 
@@ -213,9 +207,7 @@
     state.patients = patients;
     state.selected = patients.length === 1 ? 0 : -1;
     $("#step2").hidden = false;
-    $("#step3").hidden = false;
     renderResults();
-    renderShare();
     if (state.selected === 0) await showDetail(0);
     $("#step2").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -518,97 +510,12 @@
       <ul>${files.map(f => `<li><a href="${esc(CFG.MODEL_DIR + f)}" download>${esc(f)}</a></li>`).join("")}</ul>`;
   }
 
-  // ---------- 分享 ----------
-  function sharePayload() {
-    const withGenes = $("#share-genes").checked, withOutcome = $("#share-outcome").checked;
-    const records = state.patients.map(p => {
-      const feats = bundle.models[p.model].features;
-      const inputs = {};
-      p.enc.details.forEach((d, j) => {
-        const f = feats[j];
-        if (f.kind === "gene" && !withGenes) return;
-        let v = null;
-        if (d.status === "ok" || d.status === "out_of_range") v = f.type === "categorical" ? d.shown : MM.parseNumber(d.raw);
-        if (v !== null && CFG.AGE_COLUMNS.includes(f.name)) v = Math.min(v, CFG.AGE_CAP);
-        inputs[f.name] = v;   // 缺失/无效/未知类别 一律为 null，避免泄露自由文本
-      });
-      const rec = { model: p.model, inputs, predicted_days: +p.days.toFixed(1) };
-      if (p.probs) rec.predicted_probabilities = { "<=90": +p.probs[0].toFixed(4), "91-365": +p.probs[1].toFixed(4), ">365": +p.probs[2].toFixed(4) };
-      if (withOutcome && p.row[OUTCOME_COL] !== undefined && !MM.isMissing(p.row[OUTCOME_COL])) {
-        const o = MM.parseNumber(p.row[OUTCOME_COL]);
-        if (!Number.isNaN(o)) rec.observed_days = o;
-      }
-      return rec;
-    });
-    // 打乱顺序，避免与本机文件的行号对应
-    for (let i = records.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [records[i], records[j]] = [records[j], records[i]]; }
-    return {
-      format: "mm-treatment-predictor/share-v1",
-      contributor: contributor(),
-      shared_on: today(),
-      model_bundle: { demo: !!(bundle.info && bundle.info.demo), training_patients: bundle.summary ? bundle.summary.n_patients : null },
-      n_records: records.length,
-      records,
-    };
-  }
-
-  function contributor() {
-    const v = id => $("#" + id).value.trim();
-    return {
-      name: v("c-name"), institution: v("c-inst"), email: v("c-email"), position: v("c-role") || null,
-      signature: v("c-sign"), signed_on: today(), form_language: lang,
-      agreed_statements: ["contrib_c1", "contrib_c2", "contrib_c3", "contrib_c4"].map(k => I18N.en[k]),
-    };
-  }
-  function contributorComplete() {
-    const c = contributor();
-    return !!(c.name && c.institution && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email) &&
-      [...document.querySelectorAll(".c-check")].every(x => x.checked) &&
-      c.signature.toLowerCase() === c.name.toLowerCase());
-  }
-
-  function renderShare() {
-    if (!bundle) return;
-    const share = document.querySelector('input[name="share"]:checked').value === "share";
-    $("#share-panel").hidden = !share;
-    document.querySelectorAll(".option-card").forEach(c => c.classList.toggle("on", c.querySelector("input").checked));
-    const go = $("#share-go");
-    go.textContent = CFG.SHARE_ENDPOINT ? t("share_btn_send") : t("share_btn_file");
-    $("#share-dest").textContent = CFG.SHARE_ENDPOINT ? t("share_endpoint", { url: CFG.SHARE_ENDPOINT }) : t("share_no_endpoint");
-    if (!share) return;
-    if (!state.patients.length) { $("#share-preview").textContent = t("share_need_results"); go.disabled = true; return; }
-    $("#share-preview").textContent = JSON.stringify(sharePayload(), null, 2);
-    const ok = contributorComplete();
-    $("#c-status").textContent = ok ? "" : t("contrib_incomplete");
-    go.disabled = !ok;
-  }
-
-  async function doShare() {
-    const payload = $("#share-preview").textContent;   // 发送的就是医生看到的内容
-    const out = $("#share-result");
-    if (!CFG.SHARE_ENDPOINT) {
-      download(`mm_research_share_${today()}.json`, payload, "application/json");
-      out.innerHTML = `<div class="msg msg-ok">${esc(t("share_done_file"))} ${esc(t("share_thanks"))}</div>`;
-      return;
-    }
-    try {
-      const r = await fetch(CFG.SHARE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, credentials: "omit" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      out.innerHTML = `<div class="msg msg-ok">${esc(t("share_done_send"))}</div>`;
-    } catch (e) {
-      out.innerHTML = `<div class="msg msg-error">${esc(t("share_fail", { e: e.message || e }))}</div>`;
-    }
-  }
-
   function clearAll() {
     state = { patients: [], selected: -1, modelChoice: state.modelChoice, messages: [{ type: "ok", text: () => t("cleared") }] };
     $("#file-input").value = "";
     $("#manual-form").reset();
-    document.querySelectorAll(".c-check").forEach(c => { c.checked = false; });
-    document.querySelector('input[name="share"][value="local"]').checked = true;
-    $("#share-result").innerHTML = "";
-    $("#step2").hidden = true; $("#step3").hidden = true;
-    renderMessages(); renderResults(); renderShare();
+    $("#step2").hidden = true;
+    renderMessages(); renderResults();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -636,7 +543,11 @@
 
   // ---------- 事件 ----------
   function bind() {
-    $("#lang-select").addEventListener("change", e => { lang = e.target.value; localStorage.setItem("mm_lang", lang); applyI18n(); });
+    document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => {
+      lang = b.dataset.lang;
+      try { localStorage.setItem("mm_lang", lang); } catch (e) { /* 浏览器不允许保存时忽略 */ }
+      applyI18n();
+    }));
     document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === b));
       $("#tab-upload").hidden = b.dataset.tab !== "upload";
@@ -667,19 +578,7 @@
       if (e.target.id === "ex-download") downloadExample();
       if (e.target.id === "ex-try") { $("#dlg").close(); $("#try-example").click(); }
     });
-    $("#cta-btn").addEventListener("click", () => {
-      if (state.patients.length) {
-        document.querySelector('input[name="share"][value="share"]').checked = true;
-        renderShare();
-        $("#step3").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        setMessages([{ type: "info", text: () => t("cta_need_predict") }]);
-        $("#step1").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
     $("#btn-download-model").addEventListener("click", () => openDialog(t("model_download_title"), modelDownloadHtml()));
-    ["c-name", "c-inst", "c-email", "c-role", "c-sign"].forEach(id => $("#" + id).addEventListener("input", renderShare));
-    document.querySelectorAll(".c-check").forEach(c => c.addEventListener("change", renderShare));
     $("#manual-form").addEventListener("submit", e => e.preventDefault());
     $("#manual-predict").addEventListener("click", () => {
       const row = {};
@@ -693,9 +592,6 @@
     $("#btn-print").addEventListener("click", () => window.print());
     $("#btn-csv").addEventListener("click", downloadResults);
     $("#btn-clear").addEventListener("click", clearAll);
-    document.querySelectorAll('input[name="share"]').forEach(r => r.addEventListener("change", renderShare));
-    ["share-genes", "share-outcome"].forEach(id => $("#" + id).addEventListener("change", renderShare));
-    $("#share-go").addEventListener("click", doShare);
     $("#btn-privacy").addEventListener("click", () => openDialog(t("privacy_title"), t("privacy_body").map(s => `<p>${s}</p>`).join("")));
     $("#btn-about").addEventListener("click", () => openDialog(t("about_title"), aboutHtml()));
     $("#dlg-close").addEventListener("click", () => $("#dlg").close());

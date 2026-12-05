@@ -27,6 +27,9 @@ window.MM_CONFIG = {
   // 会显示在数据贡献同意书下方。留空则显示“尚未设置”。
   RESEARCH_CONTACT: "",
 
+  // 页面底部“欢迎帮助我们改进”卡片里的联系邮箱
+  CONTACT_EMAIL: "xinyi.yang0206@gmail.com",
+
   // 交叉验证（第 2 步，测试集）的平均绝对误差 MAE（天），每个模型一个数字。
   // 来自 model/MODEL_CARD.md 的表格：XGBoost_Top146 -> xgb_regressor，XGBoost_Clinical_Top20 -> xgb_clinical_regressor。
   // 结果页会显示“平均误差约 ±X 天”。换模型后请更新；不知道就写 null，网站不会显示误差。
