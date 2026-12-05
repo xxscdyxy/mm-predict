@@ -20,6 +20,10 @@
     if (s === undefined) s = I18N.zh[key];
     if (s === undefined) return key;
     if (typeof s === "string" && p) for (const k in p) s = s.split("{" + k + "}").join(p[k]);
+    if (typeof s === "string" && p) {          // 单数：1 patient / 1 paciente
+      if (lang === "en") s = s.replace(/\b1 (training )?patients\b/g, "1 $1patient");
+      if (lang === "es") s = s.replace(/\b1 pacientes\b/g, "1 paciente");
+    }
     return s;
   }
   function esc(v) {
