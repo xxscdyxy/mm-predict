@@ -46,7 +46,7 @@
     document.documentElement.lang = { zh: "zh-CN", en: "en", es: "es" }[lang];
     $("#lang-select").value = lang;
     $("#banner-demo-text").textContent = CFG.DEMO_MODE
-      ? t("beta_banner") + (bundle && bundle.info && bundle.info.demo ? " " + t("beta_banner_sim") : "")
+      ? t("beta_banner") + " " + (bundle && bundle.info && bundle.info.demo ? t("beta_banner_sim") : t("beta_banner_real"))
       : t("demo_banner");
     $("#beta-tag").hidden = !CFG.DEMO_MODE;
     $("#cta").hidden = !CFG.DEMO_MODE;
@@ -175,8 +175,8 @@
   }
 
   // ---------- 预测 ----------
-  async function predictAll(rows, ids) {
-    const patients = rows.map((row, i) => ({ id: ids[i], row, model: chooseModel(row) }));
+  async function predictAll(rows, ids, opts) {
+    const patients = rows.map((row, i) => ({ id: ids[i], row, model: chooseModel(row), isExample: !!(opts && opts.example) }));
     // 按模型分组批量运行
     for (const name of new Set(patients.map(p => p.model))) {
       const group = patients.filter(p => p.model === name);
@@ -295,6 +295,17 @@
     let html = `<div class="detail">`;
     html += `<div class="print-only report-head"><h2>${esc(t("report_title"))}</h2><div>${esc(t("report_generated", { t: new Date().toLocaleString(t("locale")) }))}</div>
       ${bundle.info && bundle.info.demo ? `<div class="banner banner-danger">${esc(t("demo_banner"))}</div>` : ""}</div>`;
+    if (p.isExample) {
+      const feats = bundle.models[p.model].features;
+      const items = p.enc.details.map((d, j) => ({ d, f: feats[j] }));
+      const clin = items.filter(x => x.f.kind !== "gene"), genes = items.filter(x => x.f.kind === "gene");
+      const kv = list => `<div class="kv-grid">${list.map(({ d, f }) => `<div class="kv"><div class="k">${esc(label(f))}</div>
+        <div class="v">${esc(MM.isMissing(d.raw) ? "—" : d.raw)}</div></div>`).join("")}</div>`;
+      html += `<div class="example-input no-print-break"><h3>${esc(t("ex_input_title"))}</h3>
+        <p class="muted small">${esc(t("ex_input_note"))}</p>${kv(clin)}
+        ${genes.length ? `<details><summary>${esc(t("ex_genes", { n: genes.length }))}</summary>${kv(genes)}</details>` : ""}</div>
+        <h3 class="out-head">${esc(t("ex_output_title"))}</h3>`;
+    }
     html += `<div class="detail-head"><div class="pid">${esc(p.id)} · ${esc(isClin ? t("model_clin") : t("model_full"))}</div></div>`;
 
     // 主要结果
@@ -635,7 +646,13 @@
       const ex = syntheticExamples();
       if (!ex) return;
       setMessages([]);
-      predictAll(ex.rows, ex.rows.map((r, i) => t("ex_id", { n: i + 1 })));
+      predictAll(ex.rows, ex.rows.map((r, i) => t("ex_id", { n: i + 1 })), { example: true });
+    });
+    $("#one-example").addEventListener("click", () => {
+      const ex = syntheticExamples();
+      if (!ex) return;
+      setMessages([]);
+      predictAll([ex.rows[0]], [t("ex_id", { n: 1 })], { example: true });
     });
     $("#show-example").addEventListener("click", () => { if (syntheticExamples()) openDialog(t("example_title"), exampleHtml()); });
     $("#dlg-body").addEventListener("click", e => {

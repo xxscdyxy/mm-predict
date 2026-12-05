@@ -6,58 +6,220 @@
   "input_order_note": "The model input is a float32 vector in exactly this order; value = (raw_value_or_fill - mean) / std. Categorical: raw text -> code in 'categories' first.",
   "features": [
     {
-      "name": "D_LAB_chem_glucose",
+      "name": "DEMOG_GENDER",
       "kind": "clinical",
-      "mean": 102.40330882583442,
-      "std": 18.85135404711572,
-      "type": "numeric",
-      "fill_value": 102.40330882583442
-    },
-    {
-      "name": "D_PT_age",
-      "kind": "clinical",
-      "mean": 60.978873239436616,
-      "std": 13.211960175846622,
-      "type": "numeric",
-      "fill_value": 60.978873239436616
-    },
-    {
-      "name": "D_IM_CD138_PC_PERCENT",
-      "kind": "clinical",
-      "mean": 47.78737510465844,
-      "std": 23.81145770438705,
-      "type": "numeric",
-      "fill_value": 47.78737510465844
-    },
-    {
-      "name": "D_PT_iss",
-      "kind": "clinical",
-      "mean": 1.5070422535211268,
-      "std": 1.1242930728718368,
+      "mean": 0.808282208588957,
+      "std": 0.6772319111372479,
       "type": "categorical",
       "categories": {
-        "I": 0,
-        "II": 1,
-        "III": 2,
+        "Female": 0,
+        "Male": 1,
+        "nan": 2
+      },
+      "unknown_category_maps_to": "Male"
+    },
+    {
+      "name": "D_IM_MORPHOLOGY_PERCENT_PC_IN_PB",
+      "kind": "clinical",
+      "mean": 0.39456211812626996,
+      "std": 2.6024221200417403,
+      "type": "numeric",
+      "fill_value": 0.39456211812627284
+    },
+    {
+      "name": "D_PT_mmstatus",
+      "kind": "clinical",
+      "mean": 2.4447852760736195,
+      "std": 1.5989894574955745,
+      "type": "numeric",
+      "fill_value": 2.4447852760736195
+    },
+    {
+      "name": "D_IM_fgfr3_char",
+      "kind": "clinical",
+      "mean": 0.17073170731707343,
+      "std": 0.32686120341296643,
+      "type": "numeric",
+      "fill_value": 0.17073170731707318
+    },
+    {
+      "name": "D_TRI_CF_ABNORMALITYPR",
+      "kind": "clinical",
+      "mean": 0.9340490797546013,
+      "std": 0.9768517969344179,
+      "type": "categorical",
+      "categories": {
+        "No": 0,
+        "Not Done": 1,
+        "Yes": 2,
         "nan": 3
       },
-      "unknown_category_maps_to": "I"
+      "unknown_category_maps_to": "No"
+    },
+    {
+      "name": "D_IM_cd45d",
+      "kind": "clinical",
+      "mean": 6.4039938556067595,
+      "std": 3.8913049240880935,
+      "type": "numeric",
+      "fill_value": 6.403993855606759
+    },
+    {
+      "name": "FGFR3_NS_Mut_Count",
+      "kind": "clinical",
+      "mean": 0.03469387755102053,
+      "std": 0.18539546556701686,
+      "type": "numeric",
+      "fill_value": 0.03469387755102041
+    },
+    {
+      "name": "DEMOG_PATIENTAGE",
+      "kind": "clinical",
+      "mean": 63.31826401446646,
+      "std": 9.86255121468845,
+      "type": "numeric",
+      "fill_value": 63.31826401446654
+    },
+    {
+      "name": "D_IM_IGH_SITE",
+      "kind": "clinical",
+      "mean": 2.4095092024539877,
+      "std": 1.3777710743628218,
+      "type": "categorical",
+      "categories": {
+        "IgA": 0,
+        "IgG": 1,
+        "IgM": 2,
+        "Unknown": 3,
+        "nan": 4,
+        "unknown": 5
+      },
+      "unknown_category_maps_to": "Unknown"
+    },
+    {
+      "name": "D_IM_igl",
+      "kind": "clinical",
+      "mean": 3.9831029185867894,
+      "std": 2.477139074421391,
+      "type": "numeric",
+      "fill_value": 3.9831029185867894
+    },
+    {
+      "name": "ECOG_PERFORMANCEST",
+      "kind": "clinical",
+      "mean": 1.8113496932515338,
+      "std": 1.895181172147044,
+      "type": "categorical",
+      "categories": {
+        "0 = Fully Active": 0,
+        "1 = Restricted in physically strenuous activity": 1,
+        "2 = Ambulatory and capable of all selfcare": 2,
+        "3 = Capable of only limited selfcare": 3,
+        "4 = Completely disabled": 4,
+        "nan": 5
+      },
+      "unknown_category_maps_to": "1 = Restricted in physically strenuous activity"
+    },
+    {
+      "name": "D_QOL_mCF",
+      "kind": "clinical",
+      "mean": 1.5248508946322072,
+      "std": 0.607897114288238,
+      "type": "numeric",
+      "fill_value": 1.5248508946322068
+    },
+    {
+      "name": "D_LAB_serum_lambda",
+      "kind": "clinical",
+      "mean": 136.56877268524596,
+      "std": 637.8761097304979,
+      "type": "numeric",
+      "fill_value": 136.5687726852459
+    },
+    {
+      "name": "KeatsNFkB_Index",
+      "kind": "clinical",
+      "mean": 327.9920983037595,
+      "std": 260.21150739668724,
+      "type": "numeric",
+      "fill_value": 327.99209830375963
+    },
+    {
+      "name": "D_IM_FLOWCYT_PCT_PC_IN_BM_HIGH",
+      "kind": "clinical",
+      "mean": 17.75509057971023,
+      "std": 15.642407446721556,
+      "type": "numeric",
+      "fill_value": 17.755090579710146
+    },
+    {
+      "name": "D_QOL_mPA",
+      "kind": "clinical",
+      "mean": 2.2445544554455354,
+      "std": 0.9403591572970337,
+      "type": "numeric",
+      "fill_value": 2.2445544554455448
+    },
+    {
+      "name": "D_QOL_mSF",
+      "kind": "clinical",
+      "mean": 1.9220000000000048,
+      "std": 0.8517016528817288,
+      "type": "numeric",
+      "fill_value": 1.922
+    },
+    {
+      "name": "D_LAB_serum_beta2_microglobulin",
+      "kind": "clinical",
+      "mean": 4.853562599049125,
+      "std": 4.296028084829067,
+      "type": "numeric",
+      "fill_value": 4.853562599049129
+    },
+    {
+      "name": "D_LAB_cbc_abs_neut",
+      "kind": "clinical",
+      "mean": 3.9138096728808742,
+      "std": 2.1986895540108273,
+      "type": "numeric",
+      "fill_value": 3.9138096728808773
     },
     {
       "name": "trtname",
       "kind": "clinical",
-      "mean": 2.6619718309859155,
-      "std": 1.6310686203458535,
+      "mean": 12.02760736196319,
+      "std": 6.135172542646543,
       "type": "categorical",
       "categories": {
-        "Bor-Cyc-Dex": 0,
-        "Bor-Dex": 1,
-        "Bor-Len-Dex": 2,
-        "Car-Len-Dex": 3,
-        "Dara-Len-Dex": 4,
-        "Len-Dex": 5
+        "Bortezomib": 0,
+        "Bortezomib/Bendamustine/Dexamethasone": 1,
+        "Bortezomib/Cyclophosphamide": 2,
+        "Bortezomib/Cyclophosphamide/Dexamethasone": 3,
+        "Bortezomib/Cyclophosphamide/Prednisone": 4,
+        "Bortezomib/Daratumumab/Dexamethasone": 5,
+        "Bortezomib/Daratumumab/Melphalan/Prednisone": 6,
+        "Bortezomib/Dexamethasone": 7,
+        "Bortezomib/Dexamethasone/Doxorubicin": 8,
+        "Bortezomib/Dexamethasone/Liposomal doxorubicin": 9,
+        "Bortezomib/Lenalidomide": 10,
+        "Bortezomib/Lenalidomide/Cyclophosphamide/Dexamethasone": 11,
+        "Bortezomib/Lenalidomide/Dexamethasone": 12,
+        "Bortezomib/Melphalan/Prednisone": 13,
+        "Bortezomib/Prednisone": 14,
+        "Bortezomib/Thalidomide/Daratumumab/Dexamethasone": 15,
+        "Bortezomib/Thalidomide/Dexamethasone": 16,
+        "Carfilzomib/Cyclophosphamide/Dexamethasone": 17,
+        "Carfilzomib/Dexamethasone": 18,
+        "Carfilzomib/Lenalidomide/Dexamethasone": 19,
+        "Carfilzomib/Melphalan/Prednisone/Dexamethasone": 20,
+        "Lenalidomide": 21,
+        "Lenalidomide/Bioxin/Dexamethasone": 22,
+        "Lenalidomide/Dexamethasone": 23,
+        "Lenalidomide/Methylprednisolone": 24,
+        "Lenalidomide/Prednisone": 25,
+        "Thalidomide/Melphalan/Prednisone": 26
       },
-      "unknown_category_maps_to": "Bor-Dex"
+      "unknown_category_maps_to": "Bortezomib/Lenalidomide/Dexamethasone"
     }
   ]
 }

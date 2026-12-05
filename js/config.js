@@ -23,7 +23,7 @@ window.MM_CONFIG = {
   // 交叉验证（第 2 步，测试集）的平均绝对误差 MAE（天），每个模型一个数字。
   // 来自 model/MODEL_CARD.md 的表格：XGBoost_Top146 -> xgb_regressor，XGBoost_Clinical_Top20 -> xgb_clinical_regressor。
   // 结果页会显示“平均误差约 ±X 天”。换模型后请更新；不知道就写 null，网站不会显示误差。
-  MODEL_TEST_MAE_DAYS: null,   // 测试模型：不显示误差
+  MODEL_TEST_MAE_DAYS: { xgb_regressor: 356, xgb_clinical_regressor: 344 },
 
   // 某个治疗方案在训练数据中的患者数少于这个数时，提示“样本少，结果不可靠”
   MIN_TREATMENT_COUNT: 20,
