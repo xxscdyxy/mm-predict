@@ -239,7 +239,8 @@
   function showIllustrative() {
     const counts = (bundle.treatments && bundle.treatments.counts) || {};
     const list = (bundle.treatments && bundle.treatments.treatments) || [ILLUS.regimen];
-    const tr = ILLUS.regimen;
+    const enough = n => n === undefined || n >= CFG.MIN_TREATMENT_COUNT;
+    const tr = list.filter(n => enough(counts[n])).sort((x, y) => ILLUS.days(y) - ILLUS.days(x))[0] || ILLUS.regimen;
     const p = { id: t("ex_id", { n: 1 }), row: { trtname: tr }, model: fullName(), isExample: true, illustrative: true,
       days: ILLUS.days(tr), counts: { missing: 0, unknown: 0, invalid: 0, out_of_range: 0 }, geneMissingPct: 0 };
     p.analysis = { treatment: tr, treatmentDefaulted: false, factors: ILLUS.factors.map(f => ({ ill: f, delta: f.delta })),
@@ -339,7 +340,7 @@
       const kv = list => `<div class="kv-grid">${list.map(x => `<div class="kv"><div class="k">${esc(ill(x.k))}</div>
         <div class="v">${esc(ill(x.v))}</div></div>`).join("")}</div>`;
       html += `<div class="example-input no-print-break"><h3>${esc(t("ex_input_title"))}</h3>
-        ${kv([...ILLUS.inputs, { k: { zh: "治疗方案", en: "Treatment regimen", es: "Régimen" }, v: p.row.trtname }])}
+        ${kv(ILLUS.inputs)}
         <div class="small muted ill-genes">${esc(t("ill_genes"))}</div>${kv(ILLUS.genes)}</div>
         <h3 class="out-head">${esc(t("ex_output_title_ill"))} <span class="tag tag-ill">${esc(t("ill_tag"))}</span></h3>`;
     } else if (p.isExample) {
@@ -371,31 +372,6 @@
           highlight: i === p.probs.indexOf(Math.max(...p.probs)) })), 1) : `<p class="muted small">${esc(t("prob_none"))}</p>`}
       </div>` : ""}
     </div>`;
-
-    // 通俗解释
-    const top = a.factors && a.factors[0];
-    let exp = t(p.illustrative ? "exp_main_ill" : "exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days) });
-    if (CFG.SHOW_GROUPS) exp += " " + t("exp_group", { g: t("group_" + g) });
-    if (CFG.SHOW_GROUPS && p.probs) {
-      exp += " " + t("exp_probs", { a: Math.round(p.probs[0] * 100), b: Math.round(p.probs[1] * 100), c: Math.round(p.probs[2] * 100) });
-      if (p.probs.indexOf(Math.max(...p.probs)) !== g) exp += " " + t("exp_disagree");
-    }
-    if (top) exp += " " + t("exp_factor", { f: top.ill ? ill(top.ill.k) : label(top.spec), dir: top.delta > 0 ? t("dir_up") : t("dir_down") });
-    const nMiss = counts.missing + counts.unknown + counts.invalid;
-    if (nMiss) exp += " " + t("exp_missing", { n: nMiss });
-    if (!p.illustrative) exp += " " + t("exp_end");
-    html += `<div class="section"><h3>${esc(t("explain_title"))}</h3><p class="explain">${esc(exp)}</p></div>`;
-
-    // 影响因素
-    html += `<div class="section"><h3>${esc(t("factors_title"))}</h3>`;
-    if (a.factors && a.factors.length) {
-      html += `<ul class="factors">${a.factors.map(f => `<li>
-        <span class="f-arrow ${f.delta > 0 ? "up" : "down"}" aria-hidden="true">${f.delta > 0 ? "▲" : "▼"}</span>
-        <span class="f-name">${esc(f.ill ? ill(f.ill.k) : label(f.spec))}</span>
-        <span class="f-val">= ${esc(f.ill ? ill(f.ill.v) : f.spec.type === "categorical" ? f.detail.shown : fmtNum(f.detail.raw))}</span>
-        <span class="f-eff">${esc(t(f.delta > 0 ? "factor_up" : "factor_down", { d: fmtDays(Math.abs(f.delta)) }))}</span></li>`).join("")}</ul>`;
-    } else html += `<p class="muted">${esc(t("factor_none"))}</p>`;
-    html += `${p.illustrative ? "" : `<p class="note">${esc(t("factors_note"))}</p>`}</div>`;
 
     // 方案比较
     html += `<div class="section"><h3>${esc(t("cmp_title"))}</h3>`;
@@ -444,6 +420,31 @@
       html += `<p class="msg msg-warn">${esc(t("cmp_causal"))}</p>`;
     } else html += `<p class="muted">${esc(t("cmp_unavailable"))}</p>`;
     html += `</div>`;
+
+    // 通俗解释
+    const top = a.factors && a.factors[0];
+    let exp = t(p.illustrative ? "exp_main_ill" : "exp_main", { t: trt, d: fmtDays(p.days), m: fmtMonths(p.days) });
+    if (CFG.SHOW_GROUPS) exp += " " + t("exp_group", { g: t("group_" + g) });
+    if (CFG.SHOW_GROUPS && p.probs) {
+      exp += " " + t("exp_probs", { a: Math.round(p.probs[0] * 100), b: Math.round(p.probs[1] * 100), c: Math.round(p.probs[2] * 100) });
+      if (p.probs.indexOf(Math.max(...p.probs)) !== g) exp += " " + t("exp_disagree");
+    }
+    if (top) exp += " " + t("exp_factor", { f: top.ill ? ill(top.ill.k) : label(top.spec), dir: top.delta > 0 ? t("dir_up") : t("dir_down") });
+    const nMiss = counts.missing + counts.unknown + counts.invalid;
+    if (nMiss) exp += " " + t("exp_missing", { n: nMiss });
+    if (!p.illustrative) exp += " " + t("exp_end");
+    html += `<div class="section"><h3>${esc(t("explain_title"))}</h3><p class="explain">${esc(exp)}</p></div>`;
+
+    // 影响因素
+    html += `<div class="section"><h3>${esc(t("factors_title"))}</h3>`;
+    if (a.factors && a.factors.length) {
+      html += `<ul class="factors">${a.factors.map(f => `<li>
+        <span class="f-arrow ${f.delta > 0 ? "up" : "down"}" aria-hidden="true">${f.delta > 0 ? "▲" : "▼"}</span>
+        <span class="f-name">${esc(f.ill ? ill(f.ill.k) : label(f.spec))}</span>
+        <span class="f-val">= ${esc(f.ill ? ill(f.ill.v) : f.spec.type === "categorical" ? f.detail.shown : fmtNum(f.detail.raw))}</span>
+        <span class="f-eff">${esc(t(f.delta > 0 ? "factor_up" : "factor_down", { d: fmtDays(Math.abs(f.delta)) }))}</span></li>`).join("")}</ul>`;
+    } else html += `<p class="muted">${esc(t("factor_none"))}</p>`;
+    html += `${p.illustrative ? "" : `<p class="note">${esc(t("factors_note"))}</p>`}</div>`;
 
     // 数据质量（示意结果没有真实输入，不显示）
     if (!p.illustrative) {

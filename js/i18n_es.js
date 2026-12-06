@@ -87,7 +87,7 @@ window.MM_I18N.es = {
   st_invalid: "Número no válido (sustituido)", st_out_of_range: "Fuera del rango habitual",
   cmp_title: "Comparación de tratamientos",
   cmp_intro: "Manteniendo igual el resto de los datos del paciente y cambiando solo el régimen, la duración prevista del tratamiento de primera línea es:",
-  cmp_current: "actual",
+  cmp_current: "en vista",
   cmp_lowcount: "solo {n} pacientes en el entrenamiento; solo orientativo",
   cmp_n: "{n} pacientes en el entrenamiento",
   cmp_flat: "Las predicciones apenas difieren entre regímenes: el modelo no es sensible al régimen, por lo que esta comparación orienta poco.",
