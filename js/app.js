@@ -94,7 +94,7 @@
     const m = bundle ? bundle.models : {};
     const opts = [["auto", t("mc_auto"), t("mc_auto_d")]];
     const fm = m[fullName()];
-    if (fm) opts.push(["full", t("mc_full") + (fullName() === "mmnn" ? " (MMNN)" : ""), t("mc_full_d", { n: fm.features.length })]);
+    if (fm) opts.push(["full", t("mc_full") + modelTag(fullName()), t("mc_full_d", { n: fm.features.length })]);
     if (m.xgb_clinical_regressor) opts.push(["clin", t("mc_clin"), t("mc_clin_d", { n: m.xgb_clinical_regressor.features.length })]);
     el.innerHTML = opts.map(([v, name, d]) => `
       <label class="chip-option ${state.modelChoice === v ? "on" : ""}">
@@ -111,8 +111,11 @@
   // 完整模型：config 里 FULL_MODEL 指定的模型（例如 "mmnn"）；没有这个模型文件时用 xgb_regressor
   function fullName() {
     const m = bundle ? bundle.models : {};
-    return CFG.FULL_MODEL && m[CFG.FULL_MODEL] ? CFG.FULL_MODEL : "xgb_regressor";
+    const prefs = Array.isArray(CFG.FULL_MODEL) ? CFG.FULL_MODEL : [CFG.FULL_MODEL];
+    return prefs.find(n => n && m[n]) || "xgb_regressor";
   }
+  const MODEL_TAG = { mmnn: " (MMNN)", ft_transformer: " (FT-Transformer)" };
+  const modelTag = name => MODEL_TAG[name] || "";
 
   function chooseModel(row) {
     const m = bundle.models;
@@ -294,7 +297,7 @@
         <thead><tr><th>${esc(t("col_patient"))}</th><th>${esc(t("col_model"))}</th><th class="num">${esc(t("col_days"))}</th>
         ${CFG.SHOW_GROUPS ? `<th>${esc(t("col_group"))}</th>` : ""}<th class="num">${esc(t("col_missing"))}</th><th></th></tr></thead><tbody>
         ${ps.map((p, i) => `<tr class="${i === state.selected ? "sel" : ""}">
-          <td>${esc(p.id)}</td><td>${esc(p.model === "xgb_clinical_regressor" ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</td>
+          <td>${esc(p.id)}</td><td>${esc(p.model === "xgb_clinical_regressor" ? t("model_clin") : t("model_full") + modelTag(p.model))}</td>
           <td class="num">${fmtDays(p.days)}</td>${CFG.SHOW_GROUPS ? `<td><span class="grp grp${groupOf(p.days)}">${esc(t("group_short")[groupOf(p.days)])}</span></td>` : ""}
           <td class="num">${p.counts.missing + p.counts.unknown + p.counts.invalid}</td>
           <td><button class="btn-link" data-view="${i}">${esc(t("view"))}</button></td></tr>`).join("")}
@@ -354,7 +357,7 @@
         ${genes.length ? `<details><summary>${esc(t("ex_genes", { n: genes.length }))}</summary>${kv(genes)}</details>` : ""}</div>
         <h3 class="out-head">${esc(t("ex_output_title"))}</h3>`;
     }
-    html += `<div class="detail-head"><div class="pid">${esc(p.id)}${p.illustrative ? "" : " · " + esc(isClin ? t("model_clin") : t("model_full") + (p.model === "mmnn" ? " (MMNN)" : ""))}</div></div>`;
+    html += `<div class="detail-head"><div class="pid">${esc(p.id)}${p.illustrative ? "" : " · " + esc(isClin ? t("model_clin") : t("model_full") + modelTag(p.model))}</div></div>`;
 
     // 主要结果
     html += `<div class="hero ${CFG.SHOW_GROUPS ? "" : "single"}">

@@ -103,7 +103,7 @@
     } catch (e) { return null; }
   }
 
-  const MODEL_NAMES = ["mmnn", "xgb_regressor", "xgb_classifier", "xgb_clinical_regressor"];
+  const MODEL_NAMES = ["ft_transformer", "mmnn", "xgb_regressor", "xgb_classifier", "xgb_clinical_regressor"];
 
   async function loadBundle(dir) {
     ort.env.wasm.wasmPaths = new URL("vendor/ort/", location.href).href;

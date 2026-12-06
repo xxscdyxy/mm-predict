@@ -15,7 +15,9 @@ window.MM_CONFIG = {
   //   "xgb_regressor" = XGBoost
   // 指定的模型文件不存在时自动用 XGBoost。只有 XGBoost 有“三组概率”，用 MMNN 时不显示概率。
   // “仅临床模型”目前只有 XGBoost 版本。
-  FULL_MODEL: "mmnn",
+  //   "ft_transformer" = FT-Transformer（需要 model/ft_transformer.onnx，由管线第 6 步生成）
+  //   可以写成列表，按顺序用第一个存在的模型
+  FULL_MODEL: ["ft_transformer", "mmnn"],
 
   // 是否显示“三组结果”（≤90 / 91–365 / >365 天）的分组和分类概率。false = 只显示预测天数。
   SHOW_GROUPS: false,
