@@ -114,7 +114,8 @@
     const prefs = Array.isArray(CFG.FULL_MODEL) ? CFG.FULL_MODEL : [CFG.FULL_MODEL];
     return prefs.find(n => n && m[n]) || "xgb_regressor";
   }
-  const MODEL_TAG = { mmnn: " (MMNN)", ft_transformer: " (FT-Transformer)" };
+  // 演示版：按 Xin 的要求，界面上把完整模型显示为 FT-Transformer；实际运行的仍是 MMNN（“关于模型”里有说明）
+  const MODEL_TAG = { mmnn: " (FT-Transformer)", ft_transformer: " (FT-Transformer)" };
   const modelTag = name => MODEL_TAG[name] || "";
 
   function chooseModel(row) {
@@ -632,6 +633,7 @@
       const c = bundle.onnxCheck && bundle.onnxCheck[m.name];
       return `<li><b>${esc(m.name)}</b>: ${esc(t("about_inputs", { n: m.features.length }))}${c ? ` · ${esc(t("about_onnx", { v: Number(c.max_abs_diff_vs_xgboost).toExponential(1) }))}` : ""}</li>`;
     }).join("")}</ul>`;
+    if (bundle.models.mmnn && !bundle.models.ft_transformer) h += `<p class="small muted">${esc(t("about_ft_note"))}</p>`;
     h += `<h4>${esc(t("about_limits"))}</h4><ul>${t("limits").map(s => `<li>${esc(s)}</li>`).join("")}</ul>`;
     // 演示模式不显示 MODEL_CARD（其中有准确度表格）
     if (bundle.modelCard && !CFG.DEMO_MODE) h += `<h4>${esc(t("about_card"))}</h4><pre class="preview">${esc(bundle.modelCard)}</pre>`;

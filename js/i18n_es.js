@@ -217,6 +217,7 @@ window.MM_I18N.es = {
   ex_output_title: "② Resultado del modelo: la predicción",
   ex_output_title_ill: "② Resultado: la predicción",
   exp_main_ill: "Con «{t}», el tratamiento de primera línea podría durar unos {d} días (≈ {m} meses).",
+  about_ft_note: "Nota de la demo: el modelo completo indicado como FT-Transformer ejecuta actualmente la red neuronal MMNN (mmnn.onnx).",
   ill_tag: "Resultado ilustrativo",
   ill_genes: "Expresión génica (nivel relativo)",
   share_title: "Ayúdenos a mejorar el modelo",
